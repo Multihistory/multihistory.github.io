@@ -24,9 +24,8 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
     </section>
 
     <section class="home-section" id="research" aria-labelledby="research-title">
-      <div class="section-heading">
+      <div class="section-heading" id="contributions">
         <h2 id="research-title">Research Guides</h2>
-        <a class="home-link" id="contributions" href={href("/topics/")}>Browse research topics <span aria-hidden="true">→</span></a>
       </div>
       <div class="research-grid">
         {researchAreas.map((area) => {
@@ -48,11 +47,11 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
           );
         })}
       </div>
+      <p class="research-links" id="other-research">
+        <a class="home-link" href={href("/guides/")}>All research guides <span aria-hidden="true">→</span></a>
+        <a class="home-link" id="projects" href={href("/projects/")}>Other projects <span aria-hidden="true">→</span></a>
+      </p>
     </section>
-
-    <p class="more-projects" id="other-research">
-      <a class="home-link" id="projects" href={href("/projects/")}>More projects <span aria-hidden="true">→</span></a>
-    </p>
 
     <section class="home-section" id="timeline" aria-labelledby="timeline-title">
       <div class="section-heading">
@@ -235,7 +234,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .guide-card p { color: var(--muted); margin: 0 0 .9rem; line-height: 1.35; }
   .guide-action { margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--rule); text-align: right; }
   .guide-card:hover .guide-action { text-decoration: underline; }
-  .more-projects { margin: 1rem 0 0; }
+  .research-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 1rem 0 0; }
 
   @media (max-width: 840px) {
     .hero { grid-template-columns: minmax(0, 2fr) minmax(0, .8fr); }

@@ -1,0 +1,20 @@
+---
+import "../../styles/catalogue.css";
+import Layout from "../../layouts/Layout.astro";
+import { researchAreas } from "../../data/research";
+import { href } from "../../data/site";
+---
+
+<Layout title="Research Guides">
+  <section class="wrap catalogue" aria-labelledby="guides-title">
+    <h1 id="guides-title">Research Guides</h1>
+    <div class="catalogue-grid">
+      {researchAreas.map((area) => (
+        <article class="cell catalogue-card">
+          <h2><a href={href(`/guides/${area.slug}/`)}>{area.title}</a></h2>
+          <p class="catalogue-description">{area.question}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>
