@@ -1,0 +1,24 @@
+---
+import "../styles/catalogue.css";
+import Layout from "../layouts/Layout.astro";
+import { foundingSeminar, home } from "../data/home";
+import { href } from "../data/site";
+---
+
+<Layout title="Hyperseminar recordings">
+  <section class="wrap catalogue" aria-labelledby="recordings-title">
+    <h1 id="recordings-title">Hyperseminar recordings</h1>
+    <div class="catalogue-grid catalogue-grid-wide">
+      {home.seminars.map((seminar) => (
+        <article class="cell catalogue-card" id={seminar.number === foundingSeminar.number ? "founding-meeting" : undefined}>
+          <p class="mono catalogue-meta">{seminar.label}</p>
+          <h2>{seminar.title}</h2>
+          <p class="catalogue-links">
+            <a href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>Watch recording</a>
+            {seminar.resources.map((resource) => <a href={href(resource.href)}>{resource.label}</a>)}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+</Layout>

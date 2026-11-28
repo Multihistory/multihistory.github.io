@@ -23,9 +23,27 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
       </div>
     </section>
 
+    <section class="home-section" id="timeline" aria-labelledby="timeline-title">
+      <div class="section-heading">
+        <h2 id="timeline-title">Timeline</h2>
+        <a class="home-link" href={href("/timeline/")}>Full timeline <span aria-hidden="true">→</span></a>
+      </div>
+      <ol class="milestones">
+        {home.milestones.map((milestone) => (
+          <li>
+            <a href={link(milestone.href)}>
+              <time datetime={milestone.date}>{milestone.date.slice(0, 4)}</time>
+              <strong>{milestone.label}</strong>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
     <section class="home-section" id="research" aria-labelledby="research-title">
       <div class="section-heading" id="contributions">
         <h2 id="research-title">Research Guides</h2>
+        <a class="home-link" href={href("/guides/")}>All research guides <span aria-hidden="true">→</span></a>
       </div>
       <div class="research-grid">
         {researchAreas.map((area) => {
@@ -47,27 +65,35 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
           );
         })}
       </div>
-      <p class="research-links" id="other-research">
-        <a class="home-link" href={href("/guides/")}>All research guides <span aria-hidden="true">→</span></a>
-        <a class="home-link" id="projects" href={href("/projects/")}>Other projects <span aria-hidden="true">→</span></a>
+      <p class="section-links" id="other-research">
+        <a class="home-link" id="projects" href={href("/projects/")}>All projects <span aria-hidden="true">→</span></a>
       </p>
     </section>
 
-    <section class="home-section" id="timeline" aria-labelledby="timeline-title">
+    <section class="home-section" id="hyperseminar" aria-labelledby="seminar-title">
       <div class="section-heading">
-        <h2 id="timeline-title">Timeline</h2>
-        <a class="home-link" href={href("/timeline/")}>Full timeline <span aria-hidden="true">→</span></a>
+        <h2 id="seminar-title">Hyperseminar</h2>
+        <a class="home-link" href={href("/hyperseminar/")}>All recordings <span aria-hidden="true">→</span></a>
       </div>
-      <ol class="milestones">
-        {home.milestones.map((milestone) => (
-          <li>
-            <a href={link(milestone.href)}>
-              <time datetime={milestone.date}>{milestone.date.slice(0, 4)}</time>
-              <strong>{milestone.label}</strong>
-            </a>
-          </li>
+      <div class="video-grid" id="recordings">
+        {home.seminars.map((seminar) => (
+          <a class="video-card" href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>
+            <div class="video-cover">
+              <Image src={seminar.cover} width={720} widths={[360, 720]} sizes="(max-width: 610px) 82vw, 360px" alt="" />
+              <span class="play" aria-hidden="true"></span>
+            </div>
+            <div class="video-info">
+              <p>{seminar.label}</p>
+              <h3>{seminar.title}</h3>
+            </div>
+          </a>
         ))}
-      </ol>
+      </div>
+      <div class="carousel-controls" id="recording-controls" hidden>
+        <button type="button" aria-controls="recordings" aria-label="Previous recording">←</button>
+        <button type="button" aria-controls="recordings" aria-label="Next recording">→</button>
+      </div>
+      <p class="section-links"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and presentation <span aria-hidden="true">→</span></a></p>
     </section>
 
     <section class="home-section" id="people" aria-labelledby="people-title">
@@ -91,31 +117,6 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
           );
         })}
       </ul>
-    </section>
-
-    <section class="home-section" id="hyperseminar" aria-labelledby="seminar-title">
-      <div class="section-heading">
-        <h2 id="seminar-title">Hyperseminar</h2>
-        <a class="home-link" href={home.youtube}>YouTube channel <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="video-grid" id="recordings">
-        {home.seminars.map((seminar) => (
-          <a class="video-card" href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>
-            <div class="video-cover">
-              <Image src={seminar.cover} width={720} widths={[360, 720]} sizes="(max-width: 610px) 82vw, 360px" alt="" />
-              <span class="play" aria-hidden="true"></span>
-            </div>
-            <div class="video-info">
-              <p>{seminar.label}</p>
-              <h3>{seminar.title}</h3>
-            </div>
-          </a>
-        ))}
-      </div>
-      <div class="carousel-controls" id="recording-controls" hidden>
-        <button type="button" aria-controls="recordings" aria-label="Previous recording">←</button>
-        <button type="button" aria-controls="recordings" aria-label="Next recording">→</button>
-      </div>
     </section>
   </div>
 </Layout>
@@ -234,7 +235,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .guide-card p { color: var(--muted); margin: 0 0 .9rem; line-height: 1.35; }
   .guide-action { margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--rule); text-align: right; }
   .guide-card:hover .guide-action { text-decoration: underline; }
-  .research-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin: 1rem 0 0; }
+  .section-links { margin: 1rem 0 0; }
 
   @media (max-width: 840px) {
     .hero { grid-template-columns: minmax(0, 2fr) minmax(0, .8fr); }
