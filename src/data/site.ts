@@ -17,10 +17,10 @@ export const site = {
   disclaimer:
     "The collaboration grew out of research connections made through the Wolfram Institute but is not affiliated with, or endorsed by, Wolfram Research, the Wolfram Foundation, the Wolfram Institute or Stephen Wolfram.",
   nav: [
-    { label: "Timeline", href: "/#timeline" },
-    { label: "Guides", href: "/#research" },
     { label: "Hyperseminar", href: "/#hyperseminar" },
+    { label: "Guides", href: "/#research" },
     { label: "People", href: "/#people" },
+    { label: "Timeline", href: "/#timeline" },
     { label: "Resources", href: "/resources/", id: "resources" },
   ],
 };
