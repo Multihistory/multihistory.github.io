@@ -26,6 +26,8 @@ export const home = {
   introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
   purpose: "This website records their statements and contributions and provides guides and resources.",
   arityUrl: "https://arity.science/",
+  researchSubtitle: "Human-written overviews with links to resources and instructions for AI agents to explore and contribute.",
+  peopleSubtitle: "Members’ contributions and single histories in their own words.",
   people: [
     "pavel-hajek",
     "max-piskunov",
