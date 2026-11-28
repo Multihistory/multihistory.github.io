@@ -20,6 +20,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
       <div class="hero-copy">
         <p>{home.introduction}</p>
         <p class="hero-note">{home.purpose}</p>
+        <p class="hero-meeting"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and presentation <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 
@@ -93,7 +94,6 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
         <button type="button" aria-controls="recordings" aria-label="Previous recording">←</button>
         <button type="button" aria-controls="recordings" aria-label="Next recording">→</button>
       </div>
-      <p class="section-links"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and presentation <span aria-hidden="true">→</span></a></p>
     </section>
 
     <section class="home-section" id="people" aria-labelledby="people-title">
@@ -167,6 +167,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .hero h1 { padding-top: clamp(1.6rem, 4.5vw, 3.5rem); font-size: clamp(2.4rem, 5.65vw, 4.75rem); letter-spacing: -.06em; line-height: 1; margin: 0 0 1.2rem; }
   .hero p { color: var(--ink); font-size: clamp(1.06rem, 1.64vw, 1.32rem); line-height: 1.4; max-width: 46ch; text-wrap: balance; margin: 0; }
   .hero .hero-note { color: var(--muted); margin-top: .6rem; max-width: 53ch; font-size: 1rem; }
+  .hero .hero-meeting { margin-top: .85rem; }
   .home-link { color: var(--home-green); font-size: .94rem; text-decoration: none; font-weight: 650; }
   .home-link:hover { color: var(--home-green); text-decoration: underline; }
   .hero-art {
