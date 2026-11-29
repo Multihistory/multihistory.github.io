@@ -37,7 +37,7 @@ export const home = {
     { text: "." },
   ],
   arityUrl: "https://arity.science/",
-  researchSubtitle: "Human-owned research overviews with source links and instructions for AI agents to build a knowledge base and contribute.",
+  researchSubtitle: "Human-owned overviews of our research areas with links to resources and instructions for AI agents",
   peopleSubtitle: "Members’ statements on their contributions, each a single path through our multihistory.",
   people: [
     "pavel-hajek",
