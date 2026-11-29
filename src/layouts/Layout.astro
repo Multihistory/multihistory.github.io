@@ -25,8 +25,9 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#fcfbf7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14171c" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
-    <link rel="apple-touch-icon" href={href("/brand/apple-touch-icon.png")} />
+    <link rel="icon" href={href("/favicon.ico")} sizes="16x16 32x32 48x48" />
+    <link rel="icon" href={href("/favicon.svg?v=token-event")} type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href={href("/brand/apple-touch-icon.png?v=token-event")} />
   </head>
   <body>
     <a class="skip" href="#main-content">Skip to content</a>
@@ -36,20 +37,20 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
           <img src={href("/multihistory-mark.svg")} width="32" height="32" alt="" />
           <span>{site.name}</span>
         </a>
-        <nav aria-label="Main navigation">
-          {site.nav.map((item) => <a id={item.id} href={href(item.href)}>{item.label}</a>)}
-        </nav>
-        {site.github && <a class="github" href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
+        <div class:list={["header-navigation", { "with-page-navigation": Astro.slots.has("page-navigation") }]}>
+          <slot name="page-navigation" />
+          <nav class="header-links" aria-label="Main navigation">
+            <a id="resources" href={href(site.resources.href)}>{site.resources.label} <span aria-hidden="true">→</span></a>
+            {site.github && <a href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
+            <a href={site.youtube}>YouTube <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
       </div>
     </header>
     <main id="main-content"><slot /></main>
     <footer class="mh-footer" id="about">
       <div class="wrap foot">
-        <p>{site.disclaimer}</p>
-        <div class="footer-links">
-          <a href={href("/principles/")}>Founding principles <span aria-hidden="true">→</span></a>
-          <a id="join" href={href("/contact/")}>Contact us <span aria-hidden="true">→</span></a>
-        </div>
+        <p>{site.disclaimer}{Astro.slots.has("footer-credit") && <>{" "}<slot name="footer-credit" /></>}</p>
       </div>
     </footer>
   </body>
@@ -59,25 +60,38 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
   .skip:focus { transform: translateY(0); }
   .mh-header, .mh-footer { --wide: 1120px; }
   .mh-header { border-bottom: 1px solid var(--rule); }
-  .bar { min-height: 70px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem 1.25rem; padding-block: .6rem; }
+  .bar { min-height: 70px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.25rem; padding-block: .6rem; }
   .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font: 600 1.19rem/1 var(--font-display); color: var(--ink); }
   .brand:hover { color: var(--ink); }
-  .brand img { width: 32px; height: 32px; }
-  nav { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .25rem 1.35rem; font-weight: 650; font-size: .94rem; }
-  nav a, .github { color: var(--ink); padding-block: .35rem; text-decoration: none; white-space: nowrap; }
-  .github { font-weight: 650; font-size: .94rem; }
-  nav a:hover, .github:hover, .footer-links a:hover { color: var(--green); text-decoration: underline; }
+  .brand img { width: 32px; height: 32px; flex-shrink: 0; }
+  .header-navigation { max-width: 100%; margin-inline-start: auto; }
+  .with-page-navigation {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .3rem 1rem;
+  }
+  .header-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem .9rem; font-weight: 650; font-size: .94rem; }
+  .with-page-navigation .header-links { border-inline-start: 1px solid var(--rule); padding-inline-start: 1rem; }
+  .header-links a { color: var(--ink); padding-block: .35rem; text-decoration: none; white-space: nowrap; }
+  .header-links a:hover { color: var(--green); text-decoration: underline; }
   .mh-footer { margin-top: 2.2rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); background: var(--footer); }
-  .foot { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem 1.75rem; flex-wrap: wrap; }
   .foot p { margin: 0; max-width: 82ch; font-size: .875rem; color: var(--muted); }
-  .footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; }
-  .footer-links a { font-weight: 650; font-size: .875rem; white-space: nowrap; color: var(--green); text-decoration: none; }
-  @media (max-width: 640px) {
-    .bar { grid-template-columns: 1fr auto; gap: .25rem .75rem; padding-block: .65rem .35rem; }
+  .foot p :global(a) { color: var(--green); }
+  @media (max-width: 680px) {
+    .bar { min-height: 0; gap: .25rem .75rem; padding-block: .65rem .35rem; }
     .brand { font-size: 1.125rem; gap: .45rem; }
     .brand img { width: 24px; height: 24px; }
-    nav { grid-area: 2 / 1 / 3 / -1; justify-content: space-between; gap: .2rem .38rem; font-size: .875rem; }
-    .github { grid-area: 1 / 2; font-size: .875rem; }
+    .with-page-navigation { flex-basis: 100%; }
+    .header-links { font-size: .875rem; }
     .mh-footer { margin-top: 1.5rem; padding-block: 1rem; }
+  }
+  @media (max-width: 600px) {
+    .with-page-navigation { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .15rem; }
+    .with-page-navigation:has(> .header-links:last-child) { flex-direction: column-reverse; }
+    .with-page-navigation .header-links { border-inline-start: 0; border-block-end: 1px solid var(--rule); padding-inline-start: 0; }
   }
 </style>
