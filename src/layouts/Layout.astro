@@ -40,7 +40,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
         <div class:list={["header-navigation", { "with-page-navigation": Astro.slots.has("page-navigation") }]}>
           <slot name="page-navigation" />
           <nav class="header-links" aria-label="Main navigation">
-            <a id="resources" href={href(site.resources.href)}>{site.resources.label}</a>
+            <a id="resources" href={href(site.resources.href)}>{site.resources.label} <span aria-hidden="true">→</span></a>
             {site.github && <a href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
             <a href={site.youtube}>YouTube <span aria-hidden="true">↗</span></a>
           </nav>
@@ -81,7 +81,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
   .mh-footer { margin-top: 2.2rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); background: var(--footer); }
   .foot p { margin: 0; max-width: 82ch; font-size: .875rem; color: var(--muted); }
   .foot p :global(a) { color: var(--green); }
-  @media (max-width: 640px) {
+  @media (max-width: 680px) {
     .bar { min-height: 0; gap: .25rem .75rem; padding-block: .65rem .35rem; }
     .brand { font-size: 1.125rem; gap: .45rem; }
     .brand img { width: 24px; height: 24px; }
@@ -89,7 +89,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
     .header-links { font-size: .875rem; }
     .mh-footer { margin-top: 1.5rem; padding-block: 1rem; }
   }
-  @media (max-width: 540px) {
+  @media (max-width: 600px) {
     .with-page-navigation { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .15rem; }
     .with-page-navigation .header-links { border-inline-start: 0; border-block-start: 1px solid var(--rule); padding-inline-start: 0; }
   }
