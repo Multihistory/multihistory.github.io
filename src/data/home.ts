@@ -4,31 +4,41 @@ import kickoffCover from "../assets/home/hyperseminar-2.jpg";
 import publishingCover from "../assets/home/hyperseminar-3.jpg";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
+import { site } from "./site";
+
+export const foundingSeminar = {
+  number: 2,
+  title: "Kick-Starting Multihistory Science",
+  label: "Hyperseminar #2 · Pavel Hájek",
+  videoId: "ssW5TOolokQ",
+  cover: kickoffCover,
+  resources: [
+    { label: "Presentation (PDF)", href: "/hyperseminar/02/multihistory-initial-meeting.pdf" },
+    { label: "Whiteboard (PNG)", href: "/hyperseminar/02/whiteboard.png" },
+    { label: "Excalidraw", href: "/hyperseminar/02/whiteboard.excalidraw", download: true },
+  ],
+} as const;
 
 export const initialSeminars = [
-  { number: 0, title: "Opening session", label: "Hyperseminar #0", videoId: "7yZdt7J2mkc", cover: openingCover },
-  { number: 1, title: "Arity Science Findings", label: "Hyperseminar #1 · Carlos Zapata-Carratalá", videoId: "7u6_pvzH_qA", cover: arityCover },
-  {
-    number: 2,
-    title: "Kick-Starting Multihistory Science",
-    label: "Hyperseminar #2 · Pavel Hájek",
-    videoId: "ssW5TOolokQ",
-    cover: kickoffCover,
-    resources: [
-      { label: "Slides (PDF)", href: "/hyperseminar/02/multihistory-initial-meeting.pdf" },
-      { label: "Whiteboard (PNG)", href: "/hyperseminar/02/whiteboard.png" },
-      { label: "Excalidraw", href: "/hyperseminar/02/whiteboard.excalidraw", download: true },
-    ],
-  },
+  { number: 0, title: "Opening session", label: "Hyperseminar #0", videoId: "7yZdt7J2mkc", cover: openingCover, resources: [] },
+  { number: 1, title: "Arity Science Findings", label: "Hyperseminar #1 · Carlos Zapata-Carratalá", videoId: "7u6_pvzH_qA", cover: arityCover, resources: [] },
+  foundingSeminar,
 ] as const;
 
 export const home = {
-  projectName: "Wolfram Physics Project",
-  projectUrl: "https://www.wolframphysics.org/",
-  introduction: "A collaboration of independent researchers who met through their work around the",
-  purpose: "This website records their statements and contributions and provides guides and resources.",
+  introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
+  purpose: [
+    { text: "This website records " },
+    { text: "their statements", href: "/statements/" },
+    { text: " and contributions and provides " },
+    { text: "guides", href: "/guides/" },
+    { text: " and " },
+    { text: site.resources.label.toLowerCase(), href: site.resources.href },
+    { text: "." },
+  ],
   arityUrl: "https://arity.science/",
-  youtube: "https://www.youtube.com/@MultiHistoryScience/streams",
+  researchSubtitle: "Human-owned overviews of our research areas with links to resources and instructions for AI agents",
+  peopleSubtitle: "Statements by our members on their contributions — the single ways of our multihistory",
   people: [
     "pavel-hajek",
     "max-piskunov",
@@ -47,12 +57,12 @@ export const home = {
     ...initialSeminars,
     {
       number: 3,
-      title: "Communicating Computational Research in AI Era",
+      title: "How Should We Publish Research Content in the Age of AI?",
       label: "Hyperseminar #3 · Pavel Hájek",
       videoId: "Gt77ciPD0kk",
       cover: publishingCover,
       resources: [
-        { label: "Slides (PDF)", href: "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" },
+        { label: "Presentation (PDF)", href: "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" },
       ],
     },
   ].reverse(),
