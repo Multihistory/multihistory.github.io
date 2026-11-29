@@ -26,12 +26,12 @@ export const initialSeminars = [
 export const home = {
   introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
   purpose: [
-    { text: "This website brings together " },
-    { text: "personal statements", href: "/statements/" },
-    { text: ", " },
-    { text: "research guides", href: "/guides/" },
-    { text: ", and " },
-    { text: site.codeAndTools.label.toLowerCase(), href: site.codeAndTools.href },
+    { text: "This website records " },
+    { text: "their statements", href: "/statements/" },
+    { text: " and contributions and provides " },
+    { text: "guides", href: "/guides/" },
+    { text: " and " },
+    { text: site.resources.label.toLowerCase(), href: site.resources.href },
     { text: "." },
   ],
   arityUrl: "https://arity.science/",

@@ -16,7 +16,7 @@ export const site = {
   noindex: true,
   disclaimer:
     "The collaboration grew out of research connections made through the Wolfram Institute but is not affiliated with, or endorsed by, Wolfram Research, the Wolfram Foundation, the Wolfram Institute or Stephen Wolfram.",
-  codeAndTools: { label: "Code and tools", href: "/resources/" },
+  resources: { label: "Resources", href: "/resources/" },
   nav: [
     { label: "Hyperseminar", href: "/#hyperseminar" },
     { label: "Guides", href: "/#research" },
