@@ -16,8 +16,7 @@ const purposeDescription = home.purpose.map((part) => part.text).join("");
 const featuredPeople = home.people.map(person).filter((member) => member !== undefined);
 ---
 <Layout description={`${home.introduction} ${purposeDescription}`}>
-  <nav class="page-navigation" slot="page-navigation" aria-labelledby="page-navigation-label">
-    <span id="page-navigation-label">On this page</span>
+  <nav class="page-navigation" slot="page-navigation" aria-label="On this page">
     {pageSections.map(({ label, id }) => (
       <a href={`#${id}`}>{label} <span aria-hidden="true">↓</span></a>
     ))}
@@ -187,7 +186,6 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .page-navigation a:hover { color: var(--green); text-decoration: underline; }
   @media (max-width: 640px) {
     .page-navigation { column-gap: .375rem; }
-    .page-navigation > span { flex-basis: 100%; }
   }
   .home { --wide: 1120px; --home-green: var(--green); padding-top: 2.125rem; }
   .hero {
