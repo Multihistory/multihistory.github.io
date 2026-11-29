@@ -4,6 +4,7 @@ import kickoffCover from "../assets/home/hyperseminar-2.jpg";
 import publishingCover from "../assets/home/hyperseminar-3.jpg";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
+import { site } from "./site";
 
 export const foundingSeminar = {
   number: 2,
@@ -24,7 +25,15 @@ export const initialSeminars = [
 
 export const home = {
   introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
-  purpose: "This website records their statements and contributions and provides guides and resources.",
+  purpose: [
+    { text: "This website brings together " },
+    { text: "personal statements", href: "/statements/" },
+    { text: ", " },
+    { text: "research guides", href: "/guides/" },
+    { text: ", and " },
+    { text: site.codeAndTools.label.toLowerCase(), href: site.codeAndTools.href },
+    { text: "." },
+  ],
   arityUrl: "https://arity.science/",
   researchSubtitle: "Human-written overviews with links to resources and instructions for AI agents to explore and contribute.",
   peopleSubtitle: "Members’ contributions and single histories in their own words.",

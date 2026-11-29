@@ -6,9 +6,10 @@ import { home } from "../data/home";
 import { researchAreas } from "../data/research";
 import { link, person, photo } from "../lib/multihistory";
 
+const purposeDescription = home.purpose.map((part) => part.text).join("");
 const featuredPeople = home.people.map(person).filter((member) => member !== undefined);
 ---
-<Layout description={`${home.introduction} ${home.purpose}`}>
+<Layout description={`${home.introduction} ${purposeDescription}`}>
   <Fragment slot="footer-credit">This website was inspired by <a href={home.arityUrl}>Arity Science</a>.</Fragment>
   <div class="home wrap">
     <section class="hero" aria-labelledby="home-title">
@@ -19,8 +20,10 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
       </div>
       <div class="hero-copy">
         <p>{home.introduction}</p>
-        <p class="hero-note">{home.purpose}</p>
-        <p class="hero-meeting"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and presentation <span aria-hidden="true">→</span></a></p>
+        <p class="hero-note">
+          {home.purpose.map((part) => part.href ? <a href={href(part.href)}>{part.text}</a> : part.text)}
+        </p>
+        <p class="hero-meeting"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and slides <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 
@@ -175,6 +178,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .hero h1 { padding-top: clamp(1.6rem, 4.5vw, 3.5rem); font-size: clamp(2.4rem, 5.65vw, 4.75rem); letter-spacing: -.06em; line-height: 1; margin: 0 0 1.2rem; }
   .hero p { color: var(--ink); font-size: clamp(1.06rem, 1.64vw, 1.32rem); line-height: 1.4; max-width: 46ch; text-wrap: balance; margin: 0; }
   .hero .hero-note { color: var(--muted); margin-top: .6rem; max-width: 53ch; font-size: 1rem; }
+  .hero-note a { color: var(--home-green); white-space: nowrap; }
   .hero .hero-meeting { margin-top: .85rem; }
   .home-link { color: var(--home-green); font-size: .94rem; text-decoration: none; font-weight: 650; }
   .home-link:hover { color: var(--home-green); text-decoration: underline; }
