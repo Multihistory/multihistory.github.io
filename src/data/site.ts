@@ -17,12 +17,6 @@ export const site = {
   disclaimer:
     "The collaboration grew out of research connections made through the Wolfram Institute but is not affiliated with, or endorsed by, Wolfram Research, the Wolfram Foundation, the Wolfram Institute or Stephen Wolfram.",
   resources: { label: "Resources", href: "/resources/" },
-  nav: [
-    { label: "Hyperseminar", href: "/#hyperseminar" },
-    { label: "Guides", href: "/#research" },
-    { label: "People", href: "/#people" },
-    { label: "Timeline", href: "/#timeline" },
-  ],
 };
 
 /** Prefixes a site-relative path ("/timeline/", "/#people") with the current base. */
