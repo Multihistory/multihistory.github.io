@@ -175,17 +175,15 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
 <style>
   .page-navigation {
     display: flex;
-    flex-basis: 100%;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
     align-items: baseline;
-    gap: .15rem .85rem;
-    color: var(--muted);
-    font-size: .875rem;
+    gap: .85rem;
+    font-size: .94rem;
   }
-  .page-navigation a { color: var(--ink); padding-block: .2rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+  .page-navigation a { color: var(--ink); padding-block: .35rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
   .page-navigation a:hover { color: var(--green); text-decoration: underline; }
   @media (max-width: 640px) {
-    .page-navigation { column-gap: .375rem; }
+    .page-navigation { gap: .55rem; font-size: .875rem; }
   }
   .home { --wide: 1120px; --home-green: var(--green); padding-top: 2.125rem; }
   .hero {

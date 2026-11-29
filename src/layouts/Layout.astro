@@ -37,12 +37,14 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
           <img src={href("/multihistory-mark.svg")} width="32" height="32" alt="" />
           <span>{site.name}</span>
         </a>
-        <nav class="header-links" aria-label="Main navigation">
-          <a id="resources" href={href(site.resources.href)}>{site.resources.label}</a>
-          {site.github && <a href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
-          <a href={site.youtube}>YouTube <span aria-hidden="true">↗</span></a>
-        </nav>
-        <slot name="page-navigation" />
+        <div class:list={["header-navigation", { "with-page-navigation": Astro.slots.has("page-navigation") }]}>
+          <slot name="page-navigation" />
+          <nav class="header-links" aria-label="Main navigation">
+            <a id="resources" href={href(site.resources.href)}>{site.resources.label}</a>
+            {site.github && <a href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
+            <a href={site.youtube}>YouTube <span aria-hidden="true">↗</span></a>
+          </nav>
+        </div>
       </div>
     </header>
     <main id="main-content"><slot /></main>
@@ -62,6 +64,18 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
   .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font: 600 1.19rem/1 var(--font-display); color: var(--ink); }
   .brand:hover { color: var(--ink); }
   .brand img { width: 32px; height: 32px; flex-shrink: 0; }
+  .with-page-navigation {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    overflow-x: auto;
+    padding: .15rem .1rem;
+  }
+  .with-page-navigation .header-links { flex: 0 0 auto; flex-wrap: nowrap; }
   .header-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; font-weight: 650; font-size: .94rem; }
   .header-links a { color: var(--ink); padding-block: .35rem; text-decoration: none; white-space: nowrap; }
   .header-links a:hover { color: var(--green); text-decoration: underline; }
@@ -72,6 +86,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
     .bar { min-height: 0; gap: .25rem .75rem; padding-block: .65rem .35rem; }
     .brand { font-size: 1.125rem; gap: .45rem; }
     .brand img { width: 24px; height: 24px; }
+    .with-page-navigation { flex-basis: 100%; gap: .9rem; }
     .header-links { font-size: .875rem; }
     .mh-footer { margin-top: 1.5rem; padding-block: 1rem; }
   }
