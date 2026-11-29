@@ -64,19 +64,18 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
   .brand { display: inline-flex; align-items: center; gap: .65rem; text-decoration: none; font: 600 1.19rem/1 var(--font-display); color: var(--ink); }
   .brand:hover { color: var(--ink); }
   .brand img { width: 32px; height: 32px; flex-shrink: 0; }
+  .header-navigation { max-width: 100%; margin-inline-start: auto; }
   .with-page-navigation {
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
-    max-width: 100%;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
-    overflow-x: auto;
-    padding: .15rem .1rem;
+    justify-content: flex-end;
+    gap: .3rem 1rem;
   }
-  .with-page-navigation .header-links { flex: 0 0 auto; flex-wrap: nowrap; }
-  .header-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .9rem; font-weight: 650; font-size: .94rem; }
+  .header-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .25rem .9rem; font-weight: 650; font-size: .94rem; }
+  .with-page-navigation .header-links { border-inline-start: 1px solid var(--rule); padding-inline-start: 1rem; }
   .header-links a { color: var(--ink); padding-block: .35rem; text-decoration: none; white-space: nowrap; }
   .header-links a:hover { color: var(--green); text-decoration: underline; }
   .mh-footer { margin-top: 2.2rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); background: var(--footer); }
@@ -86,8 +85,12 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
     .bar { min-height: 0; gap: .25rem .75rem; padding-block: .65rem .35rem; }
     .brand { font-size: 1.125rem; gap: .45rem; }
     .brand img { width: 24px; height: 24px; }
-    .with-page-navigation { flex-basis: 100%; gap: .9rem; }
+    .with-page-navigation { flex-basis: 100%; }
     .header-links { font-size: .875rem; }
     .mh-footer { margin-top: 1.5rem; padding-block: 1rem; }
+  }
+  @media (max-width: 540px) {
+    .with-page-navigation { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .15rem; }
+    .with-page-navigation .header-links { border-inline-start: 0; border-block-start: 1px solid var(--rule); padding-inline-start: 0; }
   }
 </style>

@@ -18,7 +18,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
 <Layout description={`${home.introduction} ${purposeDescription}`}>
   <nav class="page-navigation" slot="page-navigation" aria-label="On this page">
     {pageSections.map(({ label, id }) => (
-      <a href={`#${id}`}>{label} <span aria-hidden="true">↓</span></a>
+      <a href={`#${id}`}>{label}</a>
     ))}
   </nav>
   <Fragment slot="footer-credit">This website was inspired by <a href={home.arityUrl}>Arity Science</a>.</Fragment>
@@ -175,7 +175,8 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
 <style>
   .page-navigation {
     display: flex;
-    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: baseline;
     gap: .85rem;
     font-size: .94rem;
