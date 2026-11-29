@@ -42,6 +42,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
           {site.github && <a href={site.github}>GitHub <span aria-hidden="true">↗</span></a>}
           <a href={site.youtube}>YouTube <span aria-hidden="true">↗</span></a>
         </nav>
+        <slot name="page-navigation" />
       </div>
     </header>
     <main id="main-content"><slot /></main>

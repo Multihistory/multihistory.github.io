@@ -6,10 +6,22 @@ import { home } from "../data/home";
 import { researchAreas } from "../data/research";
 import { link, person, photo } from "../lib/multihistory";
 
+const pageSections = [
+  { label: "Hyperseminar", id: "hyperseminar" },
+  { label: "Guides", id: "research" },
+  { label: "People", id: "people" },
+  { label: "Timeline", id: "timeline" },
+];
 const purposeDescription = home.purpose.map((part) => part.text).join("");
 const featuredPeople = home.people.map(person).filter((member) => member !== undefined);
 ---
 <Layout description={`${home.introduction} ${purposeDescription}`}>
+  <nav class="page-navigation" slot="page-navigation" aria-labelledby="page-navigation-label">
+    <span id="page-navigation-label">On this page</span>
+    {pageSections.map(({ label, id }) => (
+      <a href={`#${id}`}>{label} <span aria-hidden="true">↓</span></a>
+    ))}
+  </nav>
   <Fragment slot="footer-credit">This website was inspired by <a href={home.arityUrl}>Arity Science</a>.</Fragment>
   <div class="home wrap">
     <section class="hero" aria-labelledby="home-title">
@@ -162,6 +174,21 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
 </script>
 
 <style>
+  .page-navigation {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .15rem .85rem;
+    color: var(--muted);
+    font-size: .875rem;
+  }
+  .page-navigation a { color: var(--ink); padding-block: .2rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+  .page-navigation a:hover { color: var(--green); text-decoration: underline; }
+  @media (max-width: 640px) {
+    .page-navigation { column-gap: .375rem; }
+    .page-navigation > span { flex-basis: 100%; }
+  }
   .home { --wide: 1120px; --home-green: var(--green); padding-top: 2.125rem; }
   .hero {
     --hero-inset: clamp(1.5rem, 4.5vw, 3.5rem);
