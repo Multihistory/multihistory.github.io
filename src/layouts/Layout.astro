@@ -91,6 +91,7 @@ const socialImage = new URL(href("/brand/social-card.png"), site.url).href;
   }
   @media (max-width: 600px) {
     .with-page-navigation { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .15rem; }
-    .with-page-navigation .header-links { border-inline-start: 0; border-block-start: 1px solid var(--rule); padding-inline-start: 0; }
+    .with-page-navigation:has(> .header-links:last-child) { flex-direction: column-reverse; }
+    .with-page-navigation .header-links { border-inline-start: 0; border-block-end: 1px solid var(--rule); padding-inline-start: 0; }
   }
 </style>

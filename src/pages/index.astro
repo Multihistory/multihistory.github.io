@@ -144,6 +144,26 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
 </Layout>
 
 <script>
+  const headerNavigation = document.querySelector(".with-page-navigation");
+  const siteLinks = headerNavigation?.querySelector(".header-links");
+  if (headerNavigation && siteLinks) {
+    const stackedNavigation = window.matchMedia("(max-width: 600px)");
+    const updateOrder = () => {
+      const siteLinksFirst = headerNavigation.firstElementChild === siteLinks;
+      if (siteLinksFirst === stackedNavigation.matches) return;
+
+      const focused = document.activeElement;
+      if (stackedNavigation.matches) headerNavigation.prepend(siteLinks);
+      else headerNavigation.append(siteLinks);
+
+      if (focused instanceof HTMLElement && siteLinks.contains(focused)) {
+        focused.focus({ preventScroll: true });
+      }
+    };
+    updateOrder();
+    stackedNavigation.addEventListener("change", updateOrder);
+  }
+
   const recordings = document.querySelector<HTMLElement>("#recordings");
   const controls = document.querySelector<HTMLElement>("#recording-controls");
 
