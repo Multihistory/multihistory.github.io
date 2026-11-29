@@ -5,9 +5,9 @@ import { foundingSeminar, home } from "../data/home";
 import { href } from "../data/site";
 ---
 
-<Layout title="Recordings and resources">
+<Layout title="Recording with materials">
   <section class="wrap catalogue" aria-labelledby="recordings-title">
-    <h1 id="recordings-title">Recordings and resources</h1>
+    <h1 id="recordings-title">Recording with materials</h1>
     <section aria-labelledby="hyperseminar-title">
       <h2 id="hyperseminar-title">Hyperseminar</h2>
       <ul class="catalogue-list">
@@ -15,7 +15,10 @@ import { href } from "../data/site";
           <li id={seminar.number === foundingSeminar.number ? "founding-meeting" : undefined}>
             <a href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>#{seminar.number} · {seminar.title}</a>
             {seminar.resources.map((resource, index) => (
-              <Fragment>{index === 0 ? " — " : ", "}<a href={href(resource.href)}>{resource.label}</a></Fragment>
+              <Fragment>{index === 0 ? " — " : ", "}<a
+                href={href(resource.href)}
+                download={"download" in resource ? resource.download : undefined}
+              >{resource.label}</a></Fragment>
             ))}
           </li>
         ))}

@@ -14,6 +14,8 @@ export const foundingSeminar = {
   cover: kickoffCover,
   resources: [
     { label: "Presentation (PDF)", href: "/hyperseminar/02/multihistory-initial-meeting.pdf" },
+    { label: "Whiteboard (PNG)", href: "/hyperseminar/02/whiteboard.png" },
+    { label: "Excalidraw", href: "/hyperseminar/02/whiteboard.excalidraw", download: true },
   ],
 } as const;
 
