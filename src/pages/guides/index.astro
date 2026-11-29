@@ -8,13 +8,10 @@ import { href } from "../../data/site";
 <Layout title="Research Guides">
   <section class="wrap catalogue" aria-labelledby="guides-title">
     <h1 id="guides-title">Research Guides</h1>
-    <div class="catalogue-grid">
+    <ul class="catalogue-list">
       {researchAreas.map((area) => (
-        <article class="cell catalogue-card">
-          <h2><a href={href(`/guides/${area.slug}/`)}>{area.title}</a></h2>
-          <p class="catalogue-description">{area.question}</p>
-        </article>
+        <li><a href={href(`/guides/${area.slug}/`)}>{area.title}</a></li>
       ))}
-    </div>
+    </ul>
   </section>
 </Layout>

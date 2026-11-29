@@ -13,6 +13,15 @@
   color: var(--muted);
 }
 
+.catalogue-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.catalogue-list li + li {
+  margin-top: .35rem;
+}
+
 .catalogue-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
