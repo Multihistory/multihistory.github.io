@@ -57,7 +57,7 @@ export const home = {
     ...initialSeminars,
     {
       number: 3,
-      title: "How Should We Publish Research Content in the Age of AI?",
+      title: "Communicating Computational Research in AI Era",
       label: "Hyperseminar #3 · Pavel Hájek",
       videoId: "Gt77ciPD0kk",
       cover: publishingCover,
