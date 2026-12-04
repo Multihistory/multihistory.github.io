@@ -8,7 +8,6 @@
 }
 
 .catalogue-intro {
-  max-width: var(--measure);
   margin: 0 0 1.6rem;
   color: var(--muted);
 }

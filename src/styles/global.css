@@ -111,7 +111,7 @@ a:hover { color: var(--causal); }
 .label::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--causal); flex: none; }
 .block { padding-block: clamp(3rem, 7vw, 5.5rem); scroll-margin-top: 64px; }
 .block + .block { border-top: 1px solid var(--rule); }
-.intro-text { max-width: var(--measure); color: var(--muted); font-size: 1.06rem; margin: -0.4rem 0 2rem; }
+.intro-text { color: var(--muted); font-size: 1.06rem; margin: -0.4rem 0 2rem; }
 
 /* A "cell": the notebook-like card used across the pages. */
 .cell { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 1px 0 var(--shadow); }
