@@ -5,7 +5,9 @@ import { href } from "../../data/site";
 import { researchAreas } from "../../data/research";
 
 export function getStaticPaths() {
-  return researchAreas.map((area) => ({ params: { slug: area.slug }, props: { area } }));
+  return researchAreas
+    .filter((area) => area.slug !== "geometry")
+    .map((area) => ({ params: { slug: area.slug }, props: { area } }));
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
