@@ -16,3 +16,7 @@ npm run build
 
 Content lives in `src/data/`. Read [AGENTS.md](AGENTS.md) before editing.
 Pushes to `main` deploy through GitHub Pages.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for pull request guidance.
