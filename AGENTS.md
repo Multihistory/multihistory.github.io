@@ -164,6 +164,8 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 
 ## 10. Checklist for an edit
 
+For pull request descriptions, follow [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests).
+
 1. Change data files rather than page markup wherever possible.
 2. Back every new claim with `sources` or `statement`; check that each URL opens and says what you claim.
 3. Keep statements verbatim and keep the wording neutral (sections 2 and 7).
