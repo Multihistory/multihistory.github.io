@@ -73,8 +73,8 @@ export const home = {
       videoId: "3nvTsRoRjEY",
       cover: hyperseminarCover,
       resources: [
-        { label: "Whiteboard (PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
-        { label: "Documentation source", href: "https://github.com/Multihistory/EmergentGeometry/tree/main/ProtoGeometry/docs" },
+        { label: "Whiteboard capture (PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
+        { label: "Emergent Geometry repository (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
         { label: "Deployed paclet documentation", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/index.html" },
       ],
     },
