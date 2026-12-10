@@ -11,7 +11,7 @@ Use a before-and-after example when it clarifies the change.
 Include reviewer notes and open points when needed.
 
 For visual or structural changes, embed desktop and mobile screenshots of each affected page in the pull request description.
-Show the relevant area and use linked thumbnails when full-sized images would make the description hard to read.
+Show the relevant area as linked thumbnails that open the full-sized images.
 Add before-and-after views when they help reviewers see the change.
 Use descriptive alt text and accessible image links.
 

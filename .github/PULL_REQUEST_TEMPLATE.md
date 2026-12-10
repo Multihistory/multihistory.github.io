@@ -12,7 +12,7 @@
 
 ## Examples and screenshots
 
-<!-- For visual or structural changes, embed desktop and mobile screenshots of affected pages. Use linked thumbnails when helpful. -->
+<!-- For visual or structural changes, embed desktop and mobile screenshots of affected pages. Use linked thumbnails that open the full-sized images. -->
 
 ## Testing
 
