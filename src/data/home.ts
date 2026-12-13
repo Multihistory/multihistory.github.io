@@ -2,6 +2,7 @@ import openingCover from "../assets/home/hyperseminar-0.jpg";
 import arityCover from "../assets/home/hyperseminar-1.jpg";
 import kickoffCover from "../assets/home/hyperseminar-2.jpg";
 import publishingCover from "../assets/home/hyperseminar-3.jpg";
+import piskunovCover from "../assets/home/hyperseminar-5.png";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
 import { site } from "./site";
@@ -63,6 +64,21 @@ export const home = {
       cover: publishingCover,
       resources: [
         { label: "Presentation (PDF)", href: "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" },
+      ],
+    },
+    {
+      number: 5,
+      title: "Why Lorentz Invariance Requires Multihistories & Token Deduplication",
+      label: "Hyperseminar #5 · Max Piskunov",
+      videoId: "9VTmw3LzvDM",
+      cover: piskunovCover,
+      resources: [
+        { label: "Presentation (PDF)", href: "/hyperseminar/05/presentation.pdf" },
+        { label: "Token Deduplication Validity (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
+        { label: "Folded Evolution (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
+        { label: "Petri-net unfolding paper", href: "https://archive.model.in.tum.de/um/bibdb/esparza/erv-unf-fmsd.pdf" },
+        { label: "Sprinkling theorem", href: "https://arxiv.org/abs/gr-qc/0605006" },
+        { label: "SetReplace", href: "https://github.com/maxitg/SetReplace" },
       ],
     },
   ].reverse(),
