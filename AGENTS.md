@@ -1,6 +1,6 @@
 # Context for AI agents editing this website
 
-Read this whole file before changing anything. It is written for any AI agent or developer, not a specific tool.
+Read this whole file and [CONTRIBUTING.md](CONTRIBUTING.md) before changing anything.
 
 ## 1. What this site is
 
@@ -40,11 +40,8 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
 
 - [Astro](https://astro.build) 7, a static site with no client framework. Node 22 or newer.
 - Fonts come from Fontsource packages: Source Serif 4 (headings), Source Sans 3 (body), Source Code Pro (mono).
-- `npm install`, then `npm run dev` (local server), `npm run build` (output in `dist/`), `npm run preview`.
+- `npm ci`, then `npm run dev` (local server), `npm run build` (output in `dist/`), `npm run preview`.
 - Pushes to `main` deploy `dist/` through GitHub Actions to GitHub Pages at https://multihistory.org/. The custom domain is set in the repository's Settings → Pages; no `CNAME` file is needed with an Actions deploy. GitHub redirects https://multihistory.github.io/ to it. `public/_headers` is inherited from the original host and is not applied by GitHub Pages.
-- **Before publishing:**
-  - `npm run build` must succeed.
-  - Check every changed page at 1280px and 390px wide, in both the light and the dark scheme. There must be no horizontal scroll at 390px.
 
 ## 4. File map
 
@@ -164,14 +161,10 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 
 ## 10. Checklist for an edit
 
-For pull request descriptions, follow [CONTRIBUTING.md](CONTRIBUTING.md#pull-requests).
-
 1. Change data files rather than page markup wherever possible.
 2. Back every new claim with `sources` or `statement`; check that each URL opens and says what you claim.
 3. Keep statements verbatim and keep the wording neutral (sections 2 and 7).
-4. `npm run build`, then look at the changed pages at 1280px and 390px, in both the light and the dark scheme.
-5. For every pull request that changes the visual layout or structure, embed screenshots of the affected pages in the PR description. Include desktop and mobile views.
-6. If a URL changes or disappears, add a redirect for it on the host (e.g. a line in `public/_redirects` on Cloudflare Pages or Netlify).
+4. If a URL changes or disappears, add a redirect for it on the host (e.g. a line in `public/_redirects` on Cloudflare Pages or Netlify).
 
 ## Administration update — 7 November 2026
 
