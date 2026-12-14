@@ -8,7 +8,7 @@
 
 - <!-- Give a command or manual step the reviewer can repeat and say what to expect. Flag relevant checks that failed or were not run. -->
 
-<!-- For layout or structural changes, attach desktop and mobile screenshots of each affected page beside the relevant manual check.
+<!-- For visible changes to content, pages, menus or layout, attach desktop and mobile screenshots showing each affected page or menu state beside the relevant check.
 Use thumbnails with descriptive alt text linked to full-size images. -->
 
 ## Notes
