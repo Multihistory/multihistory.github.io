@@ -11,7 +11,8 @@
 ## Pull requests
 
 Keep pull requests focused.
-Keep the description easy to scan and give each detail once.
+Write short descriptions in clear sentences and prefer bullet points to paragraphs.
+Give each detail once.
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 Reviewers can assume you ran each listed check unless you mark it as unrun.
 The emphasis on changes, reviewer comments and examples follows [SetReplace's pull request template](https://github.com/maxitg/SetReplace/blob/master/.github/PULL_REQUEST_TEMPLATE.md).

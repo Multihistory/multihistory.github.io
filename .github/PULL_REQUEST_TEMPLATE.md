@@ -6,11 +6,11 @@
 
 ## Testing
 
-- <!-- Give a command or manual step the reviewer can repeat and say what to expect. Mark any check you did not run. -->
+- <!-- Give a command or manual step the reviewer can repeat and say what to expect. Flag relevant checks that failed or were not run. -->
 
 <!-- For layout or structural changes, attach desktop and mobile screenshots of each affected page beside the relevant manual check.
 Use thumbnails with descriptive alt text linked to full-size images. -->
 
 ## Notes
 
-<!-- Optional. Add technical details, limitations or merge considerations. Remove this section if empty. -->
+<!-- Optional. Add any further technical details, limitations or merge considerations. Remove this section if empty. -->
