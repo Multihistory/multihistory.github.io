@@ -4,7 +4,9 @@ Read [AGENTS.md](AGENTS.md) for the site's editorial, design and publication rul
 
 ## Pull requests
 
-Keep pull requests focused and descriptions concise.
+Keep pull requests focused.
+Write short descriptions and prefer bullet points to paragraphs.
+Include only what reviewers need.
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) and link any related issue.
 State the motivation and what changes for a reader or user.
 Use a before-and-after example when it clarifies the change.
