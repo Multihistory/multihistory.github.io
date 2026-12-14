@@ -1,19 +1,12 @@
-## Motivation
+## Summary
 
-<!-- What problem does this solve? Link any related issue. -->
-
-## Changes
-
-<!-- What changes? Include a before-and-after example when useful. -->
-
-## Comments
-
-<!-- Reviewer notes, limitations, or open points. Omit this section if none. -->
-
-## Examples and screenshots
-
-<!-- For visual or structural changes, embed desktop and mobile screenshots of affected pages. Use linked thumbnails that open the full-sized images. -->
+<!-- What changed and why? Link related issues and include an example if useful. -->
 
 ## Testing
 
-<!-- Give steps to check the change. State what passed and what remains. -->
+<!-- State checks run, results, how to reproduce them and what remains untested.
+For visual or structural changes, show relevant desktop and mobile views of each affected page as thumbnails linked to full-sized images, with descriptive alt text. -->
+
+## Notes
+
+<!-- Optional: conflicts, limitations or decisions needing attention. -->
