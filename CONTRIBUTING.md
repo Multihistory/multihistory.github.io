@@ -11,12 +11,12 @@
 ## Pull requests
 
 Keep pull requests focused.
-Write short descriptions in clear sentences and prefer bullet points to paragraphs.
-Include only what reviewers need; avoid repetition, redundancy and over-explaining.
+Keep the description easy to scan and give each detail once.
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+Reviewers can assume you ran each listed check unless you mark it as unrun.
 The emphasis on changes, reviewer comments and examples follows [SetReplace's pull request template](https://github.com/maxitg/SetReplace/blob/master/.github/PULL_REQUEST_TEMPLATE.md).
 
 ## Before publication
 
-- Run `npm ci` and `npm run build`; the build must pass. Report build and test results separately.
+- Run `npm ci` and `npm run build`. The build must pass.
 - Inspect every changed page at 1280px and 390px in both light and dark modes. Check for horizontal overflow at 390px.
