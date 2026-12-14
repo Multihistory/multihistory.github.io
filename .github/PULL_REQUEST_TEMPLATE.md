@@ -13,4 +13,4 @@ Use thumbnails with descriptive alt text linked to full-size images. -->
 
 ## Notes
 
-<!-- Optional. Add any further technical details, limitations or merge considerations. Remove this section if empty. -->
+<!-- Optional: technical details, known limitations or merge considerations not covered above. Remove this section if empty. -->
