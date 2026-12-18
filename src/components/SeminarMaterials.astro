@@ -10,7 +10,7 @@ const { resources } = Astro.props;
 {resources.map((resource, index) => (
   <Fragment>
     {index > 0 && <span class="material-divider" aria-hidden="true">{"\u00a0· "}</span>}
-    <a href={href(resource.href)} download={resource.download}>{resource.label}</a>
+    <a href={resource.href.startsWith("/") ? href(resource.href) : resource.href} download={resource.download}>{resource.label}</a>
   </Fragment>
 ))}
 
