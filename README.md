@@ -6,17 +6,14 @@ Website: https://multihistory.org/
 
 ## Development
 
-Use Node 22.12 or newer.
+Use Node.js 22.23.4 or newer. Run `npm ci` to install dependencies.
 
-```sh
-npm ci
-npm run dev
-npm run build
-```
+- `npm run dev` starts the local development server.
+- `npm run build` generates the site in `dist/`.
+- `npm run preview` serves the last build locally.
 
-Content lives in `src/data/`.
 Pushes to `main` deploy through GitHub Pages.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for editing, pull request and publication guidance.
+Read the [contributor guide](CONTRIBUTING.md) before editing the site.

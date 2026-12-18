@@ -38,9 +38,8 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
 
 ## 3. Tech stack and commands
 
-- [Astro](https://astro.build) 7, a static site with no client framework. Node 22 or newer.
+- [Astro](https://astro.build) 7, a static site with no client framework. See [Development](README.md#development) for the Node.js version and local commands.
 - Fonts come from Fontsource packages: Source Serif 4 (headings), Source Sans 3 (body), Source Code Pro (mono).
-- `npm ci`, then `npm run dev` (local server), `npm run build` (output in `dist/`), `npm run preview`.
 - Pushes to `main` deploy `dist/` through GitHub Actions to GitHub Pages at https://multihistory.org/. The custom domain is set in the repository's Settings → Pages; no `CNAME` file is needed with an Actions deploy. GitHub redirects https://multihistory.github.io/ to it. `public/_headers` is inherited from the original host and is not applied by GitHub Pages.
 
 ## 4. File map
@@ -123,7 +122,7 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 ## 7. Decisions already made with the owner (do not undo without asking)
 
 - **Name:** the site is "Multihistory Science".
-- **Search engines:** it is `noindex` while it is a prototype (`site.noindex`); with `noindex` on, there is no sitemap and no canonical link. Turn it off only when the owner says the site is public on its own domain.
+- **Search engines:** the public site now has `site.noindex: false`, enabling the sitemap and canonical links. Legacy redirect pages retain `noindex`.
 - **Carlos's statement:**
   - transcription errors in names and terms were corrected; otherwise it is his wording;
   - the passages about the end of his collaboration with Stephen Wolfram and of his position at the Wolfram Foundation were softened, at the owner's request, to neutral facts;
@@ -156,16 +155,8 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 ## 9. Open tasks
 
 - Collect personal statements from Max, Xerxes, Nik, Utkarsh and Richard. Add each as `src/data/statements/<slug>.md`, then link timeline entries to it with `statement` where it adds information.
-- When the owner says so, set `noindex: false`. That re-enables the sitemap and canonical links.
 - Active projects (`projects.json`) are a draft confirmed by the owner. Update them as members report.
-
-## 10. Checklist for an edit
-
-1. Change data files rather than page markup wherever possible.
-2. Back every new claim with `sources` or `statement`; check that each URL opens and says what you claim.
-3. Keep statements verbatim and keep the wording neutral (sections 2 and 7).
-4. If a URL changes or disappears, add a redirect for it on the host (e.g. a line in `public/_redirects` on Cloudflare Pages or Netlify).
 
 ## Administration update — 7 November 2026
 
-The initial migration uses the current Arity home, timeline and statements pages for textual content, preserving this package's design. The website repository is the maintained standalone source. Keep `noindex: true` until explicitly asked otherwise. At the owner's request, the original ZIP was removed from the tree and published branch history before the repository became public.
+The initial migration uses the current Arity home, timeline and statements pages for textual content, preserving this package's design. The website repository is the maintained standalone source. At the owner's request, the original ZIP was removed from the tree and published branch history before the repository became public.

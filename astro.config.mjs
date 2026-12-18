@@ -8,5 +8,7 @@ export default defineConfig({
   base: site.base || undefined,
   trailingSlash: "ignore",
   // No sitemap while the site is noindex.
-  integrations: site.noindex ? [] : [sitemap()],
+  integrations: site.noindex ? [] : [sitemap({
+    filter: (page) => !new URL(page).pathname.startsWith(`${site.base}/website/`),
+  })],
 });

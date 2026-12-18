@@ -1,16 +1,22 @@
 ## Summary
 
-<!-- Explain in one short sentence why the change is needed. -->
+<!-- In one sentence, explain why this change is needed. -->
 
-- <!-- Describe what changed. Use one short bullet per change. -->
+- <!-- Describe one change per bullet. -->
 
 ## Testing
 
-- <!-- Give a command or manual step the reviewer can repeat and say what to expect. Flag relevant checks that failed or were not run. -->
+- <!-- Give a command or manual step the reviewer can repeat. State the expected result. -->
 
-<!-- For visible changes to content, pages, menus or layout, attach desktop and mobile screenshots showing each affected page or menu state beside the relevant check.
-Use thumbnails with descriptive alt text linked to full-size images. -->
+<!--
+Mark failed or skipped checks. Reviewers will assume the rest passed.
+For content, show how to verify wording, attribution and links. Flag inaccessible sources.
+For research, link to the relevant argument or computation.
+
+For visible site changes, including text edits, attach desktop and mobile screenshots of each affected page or menu state.
+Place thumbnails beside the relevant check. Give each thumbnail descriptive alt text and link it to the full-size image.
+-->
 
 ## Notes
 
-<!-- Optional: technical details, known limitations or merge considerations not covered above. Remove this section if empty. -->
+<!-- Add any other technical details, limitations or merge considerations. Remove this section if empty. -->
