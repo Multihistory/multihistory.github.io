@@ -70,7 +70,7 @@ export const home = {
     {
       number: 4,
       title: "Geometry from Rewriting? - Preliminary discussion",
-      label: "Hyperseminar #4 · 4 December 2026",
+      label: "Hyperseminar #4 · Pavel Hájek",
       videoId: "3nvTsRoRjEY",
       cover: hyperseminarCover,
       resources: [
