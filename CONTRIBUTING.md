@@ -16,6 +16,7 @@
 
 ## Open a pull request
 
+- Use Conventional Commits for commit messages and pull request titles.
 - Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 ## Before publication
