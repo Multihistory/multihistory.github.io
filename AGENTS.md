@@ -11,7 +11,6 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
 - **Owner and editor:** Carlos Zapata-Carratalá (https://zapatacarratala.me).
 - **Members:** Carlos Zapata-Carratalá, Max Piskunov, Xerxes Arsiwalla, Nikolay (Nik) Murzin, Utkarsh Bajaj, Pavel Hajek, Richard Assar. Others who worked on the project's foundations may join.
 - **GitHub organisation:** https://github.com/Multihistory
-- **History:** the site began as a prototype at https://arity.science/multihistory/, inside the monorepo `Zaphyz/websites` (folder `sites/arity`, files under `src/**/multihistory*`). This package is a standalone copy of that prototype as of 4 November 2026, for hosting on the site's own domain. Once this copy is deployed, treat it as the source of truth. The arity.science copy can then be removed, or replaced with redirects (one `_redirects` line per URL).
 
 ## 2. Editorial rules (most important)
 
@@ -21,26 +20,19 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
    - Xerxes co-developed the homotopy-type framing with Jonathan Gorard. Gorard co-authored every one of those papers, so do not claim sole origination.
    - Several of Nik's packages are officially credited to "Wolfram Research", so describe him as "principal code author per the public commit history", not "creator".
 3. **Personal statements are verbatim.** Files in `src/data/statements/` hold members' own words. Never edit them unless the member, or the owner on their behalf, asks. Fix only obvious transcription errors, and tell the owner.
-4. **Neutral, factual, low-legal-risk wording** about any dispute, departure or decision by Stephen Wolfram or Wolfram organisations. The owner asked for this explicitly. Write "his position at the Wolfram Foundation ended", not "he was removed"; write "that collaboration ended", not reasons attributed to others. No characterisations of other people's contributions (e.g. "tangential") or motives.
-5. **No Wolfram branding.** Use no logos, trade dress or names as branding. "Wolfram Physics Project" appears only to identify the project being documented. Keep the footer disclaimer: "Not affiliated with, or endorsed by, Wolfram Research, the Wolfram Institute or Stephen Wolfram."
+4. **Use neutral, factual wording** for disputes, departures and decisions by Stephen Wolfram or Wolfram organisations. Write "his position at the Wolfram Foundation ended" or "that collaboration ended". Do not speculate about motives or judge other people's contributions.
+5. **No Wolfram branding.** Use no logos, trade dress or names as branding. "Wolfram Physics Project" appears only to identify the project being documented. Keep the footer disclaimer in `src/data/site.ts`.
 6. **People's profile links** (`people.json` → `href`) go to a personal or institutional page, GitHub, ORCID or Google Scholar. Never use a single paper or a Wolfram site. Wolfram sites are fine as *evidence* links in the timeline.
-7. **Spelling of names** (the owner sometimes dictates, and speech-to-text garbles names):
-   - Xerxes Arsiwalla (not "Arslewala")
-   - Jonathan Gorard (not "Godard")
-   - Nikolay Murzin, or "Nik" (not "Nick Merson")
-   - Richard Assar (not "Tassar")
-   - Nicolas Behr (CNRS / IRIF; not "Nicholas Baer")
-   - Josh Grochow (formally Joshua A. Grochow, CU Boulder)
-   - Alexander (Alex) Kolpakov (University of Austin)
-   - Marzke–Wheeler (not "Wheeler-Marske")
-   - "hypergraph rewriting" (not "hypergraphic writing")
-   - "Arity Science" (not "ret science")
+7. **Names and terms**
+   - Xerxes Arsiwalla, Jonathan Gorard, Nikolay (Nik) Murzin, Richard Assar
+   - Nicolas Behr (CNRS / IRIF), Josh Grochow (formally Joshua A. Grochow, CU Boulder), Alexander (Alex) Kolpakov (University of Austin)
+   - Marzke–Wheeler, hypergraph rewriting, Arity Science
 
 ## 3. Tech stack and commands
 
 - [Astro](https://astro.build) 7, a static site with no client framework. See [Development](README.md#development) for the Node.js version and local commands.
 - Fonts come from Fontsource packages: Source Serif 4 (headings), Source Sans 3 (body), Source Code Pro (mono).
-- Pushes to `main` deploy `dist/` through GitHub Actions to GitHub Pages at https://multihistory.org/. The custom domain is set in the repository's Settings → Pages; no `CNAME` file is needed with an Actions deploy. GitHub redirects https://multihistory.github.io/ to it. `public/_headers` is inherited from the original host and is not applied by GitHub Pages.
+- Pushes to `main` deploy `dist/` through GitHub Actions to GitHub Pages at https://multihistory.org/. The custom domain is configured in Settings → Pages. No `CNAME` file is needed. GitHub redirects https://multihistory.github.io/ to it. GitHub Pages ignores `public/_headers`.
 
 ## 4. File map
 
@@ -111,7 +103,7 @@ public/hyperseminar/               downloadable seminar materials
 
 ## 6. Visual design
 
-The style is a "computational notebook" look, light with a dark counterpart, inspired by the general graphic language of multiway and causal graph diagrams. It is deliberately different from Arity Science, and it carries no Wolfram branding.
+Use a computational notebook style inspired by multiway and causal graph diagrams.
 
 - **Tokens** (in `global.css`; the light value, then the dark one):
   - paper `#fcfbf7` / `#14171c`, panel `#ffffff` / `#1b1f26`, ink `#1f2430` / `#e9e6dd`, muted `#5f6774` / `#a3aab6`, rule `#e4e0d4` / `#2a2f39`
@@ -122,22 +114,15 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
   - Every colour that differs between the two schemes is a token in `global.css`, with its dark value in the `@media (prefers-color-scheme: dark)` block there.
   - Page styles use the tokens. A new colour goes into `global.css` with both values, not into a page.
   - Colours drawn over photos and video covers (the play button, for example) are the same in both schemes and stay where they are used.
-  - The dark scheme is slate with warm off-white text. Keep it distinct from the dark theme of Arity Science, which is a near-black purple.
+  - The dark scheme is slate with warm off-white text.
 - "Cells" (`.cell`) are cards on the panel colour (white, or slate in the dark scheme) with a thin warm border. Section labels (`.label`) are orange monospace with a dot.
 - **Hero and logo:** the token–event diamond has a blue input token, two amber events and a shared blue output token. The homepage image alternative text and the SVG descriptions give the directed graph as a Wolfram Language expression. The same mark is used in the header and social card. The favicon uses heavier strokes for small sizes.
 - **Motion:** keep animations subtle and CSS-only. Respect `prefers-reduced-motion`. Client scripts handle homepage navigation and carousels, timeline filters and legacy redirects.
 
-## 7. Decisions already made with the owner (do not undo without asking)
+## 7. Editorial decisions (ask the owner before changing these)
 
 - **Name:** the site is "Multihistory Science".
-- **Search engines:** the public site now has `site.noindex: false`, enabling the sitemap and canonical links. Legacy redirect pages retain `noindex`.
-- **Carlos's statement:**
-  - transcription errors in names and terms were corrected; otherwise it is his wording;
-  - the passages about the end of his collaboration with Stephen Wolfram and of his position at the Wolfram Foundation were softened, at the owner's request, to neutral facts;
-  - the phrase "often in a tangential way" (about Jonathan Gorard) was removed at his request.
-- **Pavel's statement:**
-  - it replaced an earlier set of notes, which were deleted together with three "Proposed" projects derived from them;
-  - one sentence was revised with Pavel's agreement. It now reads: "The 'dictionary' was Carlos's initial vision for the project, which Stephen supported, and Stephen also made valuable suggestions for the functionality of the paclet."
+- **Search engines:** keep `site.noindex: false` on the public site to enable the sitemap and canonical links. Legacy redirect pages retain `noindex`.
 - **Infrageometry attribution:**
   - the "dictionary" of differential geometry on discrete combinatorial structures was Carlos's initial vision (2023, in discussion with Xerxes Arsiwalla and Jonathan Gorard), and Stephen Wolfram supported it;
   - Carlos and Wolfram came to differ on the approach and its mathematical foundations, and that collaboration ended around June 2024;
@@ -149,7 +134,7 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 
 ## 8. Verification status and known gaps
 
-- **YouTube upload dates could not be checked automatically**; the site's dates for the Wolfram Institute livestreams come from the owner's earlier data. If you can open YouTube, verify:
+- **YouTube upload dates** for the following Wolfram Institute livestreams come from the owner. Verify them against YouTube when possible.
   - `CY9ZwYiftxA` (2023-09-12), `93ZZFGYltgM` (2023-09-19), `NdlDlcK78_g` (2023-09-27)
   - `IggArVlZR_k` (2024-10-25), `gLUEcUj3gn0` (2024-10-28)
   - `pRnj-4I6Hc0` (2025-11-11)
@@ -163,8 +148,4 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
 ## 9. Open tasks
 
 - Collect personal statements from Max, Xerxes, Nik, Utkarsh and Richard. Add each as `src/data/statements/<slug>.md`, then link timeline entries to it with `statement` where it adds information.
-- Active projects (`projects.json`) are a draft confirmed by the owner. Update them as members report.
-
-## Administration update — 7 November 2026
-
-The initial migration uses the current Arity home, timeline and statements pages for textual content, preserving this package's design. The website repository is the maintained standalone source. At the owner's request, the original ZIP was removed from the tree and published branch history before the repository became public.
+- Update the draft project list in `src/data/projects.json` as members report changes.
