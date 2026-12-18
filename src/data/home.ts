@@ -1,8 +1,8 @@
-import openingCover from "../assets/home/hyperseminar-0.jpg";
-import arityCover from "../assets/home/hyperseminar-1.jpg";
-import kickoffCover from "../assets/home/hyperseminar-2.jpg";
-import publishingCover from "../assets/home/hyperseminar-3.jpg";
-import hyperseminarCover from "../assets/home/hyperseminar-4.png";
+import openingCover from "../assets/hyperseminar/00/thumbnail.jpg";
+import arityCover from "../assets/hyperseminar/01/thumbnail.jpg";
+import kickoffCover from "../assets/hyperseminar/02/thumbnail.jpg";
+import publishingCover from "../assets/hyperseminar/03/thumbnail.jpg";
+import hyperseminarCover from "../assets/hyperseminar/04/thumbnail.png";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
 import { site } from "./site";
