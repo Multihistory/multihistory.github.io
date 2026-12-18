@@ -3,6 +3,7 @@ import arityCover from "../assets/hyperseminar/01/thumbnail.jpg";
 import kickoffCover from "../assets/hyperseminar/02/thumbnail.jpg";
 import publishingCover from "../assets/hyperseminar/03/thumbnail.jpg";
 import hyperseminarCover from "../assets/hyperseminar/04/thumbnail.png";
+import lorentzCover from "../assets/home/hyperseminar-5.png";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
 import { site } from "./site";
@@ -76,6 +77,21 @@ export const home = {
         { label: "Whiteboard (recovered views PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
         { label: "EmergentGeometry (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
         { label: "ProtoGeometry guide", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" },
+      ],
+    },
+    {
+      number: 5,
+      title: "Why Lorentz Invariance Requires Multihistories & Token Deduplication",
+      label: "Hyperseminar #5 · Max Piskunov",
+      videoId: "9VTmw3LzvDM",
+      cover: lorentzCover,
+      resources: [
+        { label: "Presentation (PDF)", href: "/hyperseminar/05/presentation.pdf" },
+        { label: "Token Deduplication Validity (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
+        { label: "Folded Evolution (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
+        { label: "Petri-net unfolding paper", href: "https://archive.model.in.tum.de/um/bibdb/esparza/erv-unf-fmsd.pdf" },
+        { label: "Sprinkling theorem", href: "https://arxiv.org/abs/gr-qc/0605006" },
+        { label: "SetReplace", href: "https://github.com/maxitg/SetReplace" },
       ],
     },
   ].reverse(),
