@@ -12,8 +12,8 @@ import SeminarMaterials from "../components/SeminarMaterials.astro";
       <h2 id="hyperseminar-title">Hyperseminar</h2>
       <ul class="catalogue-list">
         {home.seminars.map((seminar) => (
-          <li id={seminar.number === foundingSeminar.number ? "founding-meeting" : undefined}>
-            <a href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>#{seminar.number} · {seminar.title}</a>
+          <li id={`seminar-${seminar.number}`}>
+            <a id={seminar.number === foundingSeminar.number ? "founding-meeting" : undefined} href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>#{seminar.number} · {seminar.title}</a>
             {seminar.resources.length > 0 && (
               <Fragment>{" — "}<SeminarMaterials resources={seminar.resources} /></Fragment>
             )}
