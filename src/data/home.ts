@@ -75,7 +75,7 @@ export const home = {
       resources: [
         { label: "Whiteboard (recovered views PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
         { label: "EmergentGeometry (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
-        { label: "ProtoGeometry (documentation guide)", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" },
+        { label: "EmergentGeometry (ProtoGeometry guide)", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" },
       ],
     },
   ].reverse(),
