@@ -12,7 +12,7 @@ export const site = {
   github: "https://github.com/Multihistory" as string | null,
   youtube: "https://www.youtube.com/@MultiHistoryScience/streams",
   // Set to true to disable indexing, canonical links and the sitemap.
-  noindex: true,
+  noindex: false,
   disclaimer:
     "The collaboration grew out of research connections made through the Wolfram Institute but is not affiliated with, or endorsed by, Wolfram Research, the Wolfram Foundation, the Wolfram Institute or Stephen Wolfram.",
   resources: { label: "Resources", href: "/resources/" },
