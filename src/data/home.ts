@@ -73,7 +73,8 @@ export const home = {
       videoId: "9VTmw3LzvDM",
       cover: lorentzCover,
       resources: [
-        { label: "Presentation (PDF)", href: "https://www.wolframcloud.com/obj/hajek_pavel/Multihistory/Hyperseminar/05/presentation.pdf" },
+        { label: "Presentation (smaller PDF)", href: "/hyperseminar/05/presentation.pdf" },
+        { label: "Presentation (full-resolution PDF)", href: "https://www.wolframcloud.com/obj/hajek_pavel/Multihistory/Hyperseminar/05/presentation.pdf" },
         { label: "Token Deduplication Validity (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
         { label: "Folded Evolution (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
         { label: "Petri-net unfolding paper", href: "https://archive.model.in.tum.de/um/bibdb/esparza/erv-unf-fmsd.pdf" },
