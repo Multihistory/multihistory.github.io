@@ -89,7 +89,7 @@ export const home = {
         { label: "Presentation (PDF)", href: "/hyperseminar/05/presentation.pdf" },
         { label: "Token Deduplication Validity (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
         { label: "Folded Evolution (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
-        { label: "Petri-net unfolding paper", href: "https://archive.model.in.tum.de/um/bibdb/esparza/erv-unf-fmsd.pdf" },
+        { label: "Petri-net unfolding paper", href: "https://www.cse.iitb.ac.in/~akshayss/courses/cs735/fmsd.pdf" },
         { label: "Sprinkling theorem", href: "https://arxiv.org/abs/gr-qc/0605006" },
         { label: "SetReplace", href: "https://github.com/maxitg/SetReplace" },
       ],
