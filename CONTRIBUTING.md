@@ -17,6 +17,7 @@
 ## Open a pull request
 
 - Use Conventional Commits for commit messages and pull request titles.
+- Write short, self-contained summary bullets. Add context when the purpose is unclear.
 - Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 ## Before publication
