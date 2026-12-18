@@ -73,9 +73,9 @@ export const home = {
       videoId: "3nvTsRoRjEY",
       cover: hyperseminarCover,
       resources: [
-        { label: "Whiteboard (PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
-        { label: "Repository (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
-        { label: "Paclet docs", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/index.html" },
+        { label: "Whiteboard (reconstructed PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
+        { label: "EmergentGeometry (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
+        { label: "EmergentGeometry (ProtoGeometry docs)", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/index.html" },
       ],
     },
   ].reverse(),
