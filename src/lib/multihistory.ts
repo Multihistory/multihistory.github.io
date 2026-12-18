@@ -13,7 +13,7 @@ export interface Entry {
   html: string;
   sources: Link[];       // public evidence
   statement?: string | string[]; // slug(s) of the personal statement(s) this entry draws on
-  key?: boolean;         // legacy field, homepage milestones are defined in home.ts
+  key?: boolean;         // also shown in the summary on the home page
   context?: boolean;     // a milestone of the Wolfram Physics Project itself, for orientation
 }
 

@@ -11,8 +11,9 @@ export const site = {
   // GitHub organisation. Set to null to hide its navigation link.
   github: "https://github.com/Multihistory" as string | null,
   youtube: "https://www.youtube.com/@MultiHistoryScience/streams",
-  // Set to true to disable indexing, canonical links and the sitemap.
-  noindex: false,
+  // true keeps the site out of search engines (robots noindex, no canonical link).
+  // Turn it off once the site is on its own domain and ready to be public.
+  noindex: true,
   disclaimer:
     "The collaboration grew out of research connections made through the Wolfram Institute but is not affiliated with, or endorsed by, Wolfram Research, the Wolfram Foundation, the Wolfram Institute or Stephen Wolfram.",
   resources: { label: "Resources", href: "/resources/" },
