@@ -18,5 +18,5 @@ export const site = {
   resources: { label: "Resources", href: "/resources/" },
 };
 
-/** Prefixes a site-relative path ("/timeline/", "/#people") with the current base. */
-export const href = (path: string) => site.base + path;
+/** Prefixes a site-relative path with the current base; leaves external URLs intact. */
+export const href = (path: string) => /^(?:https?:)?\/\//i.test(path) ? path : site.base + path;
