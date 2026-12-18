@@ -2,7 +2,7 @@
 import "../styles/catalogue.css";
 import Layout from "../layouts/Layout.astro";
 import { foundingSeminar, home } from "../data/home";
-import { href } from "../data/site";
+import SeminarMaterials from "../components/SeminarMaterials.astro";
 ---
 
 <Layout title="All recordings with materials">
@@ -14,12 +14,9 @@ import { href } from "../data/site";
         {home.seminars.map((seminar) => (
           <li id={seminar.number === foundingSeminar.number ? "founding-meeting" : undefined}>
             <a href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>#{seminar.number} · {seminar.title}</a>
-            {seminar.resources.map((resource, index) => (
-              <Fragment>{index === 0 ? " — " : ", "}<a
-                href={href(resource.href)}
-                download={"download" in resource ? resource.download : undefined}
-              >{resource.label}</a></Fragment>
-            ))}
+            {seminar.resources.length > 0 && (
+              <Fragment>{" — "}<SeminarMaterials resources={seminar.resources} /></Fragment>
+            )}
           </li>
         ))}
       </ul>

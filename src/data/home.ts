@@ -3,6 +3,7 @@ import arityCover from "../assets/home/hyperseminar-1.jpg";
 import kickoffCover from "../assets/home/hyperseminar-2.jpg";
 import publishingCover from "../assets/home/hyperseminar-3.jpg";
 import lorentzCover from "../assets/home/hyperseminar-5.png";
+import hyperseminarCover from "../assets/home/hyperseminar-4.png";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
 import { site } from "./site";
@@ -64,6 +65,18 @@ export const home = {
       cover: publishingCover,
       resources: [
         { label: "Presentation (PDF)", href: "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" },
+      ],
+    },
+    {
+      number: 4,
+      title: "Geometry from Rewriting? - Preliminary discussion",
+      label: "Hyperseminar #4 · 4 December 2026",
+      videoId: "3nvTsRoRjEY",
+      cover: hyperseminarCover,
+      resources: [
+        { label: "Whiteboard (reconstructed PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
+        { label: "EmergentGeometry (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
+        { label: "EmergentGeometry (ProtoGeometry docs)", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/index.html" },
       ],
     },
     {
