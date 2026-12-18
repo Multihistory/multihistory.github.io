@@ -11,7 +11,7 @@ import { site } from "./site";
 export const foundingSeminar = {
   number: 2,
   title: "Kick-Starting Multihistory Science",
-  label: "Hyperseminar #2 · Pavel Hájek",
+  speaker: "Pavel Hájek",
   videoId: "ssW5TOolokQ",
   cover: kickoffCover,
   resources: [
@@ -22,8 +22,8 @@ export const foundingSeminar = {
 } as const;
 
 export const initialSeminars = [
-  { number: 0, title: "Opening session", label: "Hyperseminar #0", videoId: "7yZdt7J2mkc", cover: openingCover, resources: [] },
-  { number: 1, title: "Arity Science Findings", label: "Hyperseminar #1 · Carlos Zapata-Carratalá", videoId: "7u6_pvzH_qA", cover: arityCover, resources: [] },
+  { number: 0, title: "Opening session", speaker: null, videoId: "7yZdt7J2mkc", cover: openingCover, resources: [] },
+  { number: 1, title: "Arity Science Findings", speaker: "Carlos Zapata-Carratalá", videoId: "7u6_pvzH_qA", cover: arityCover, resources: [] },
   foundingSeminar,
 ] as const;
 
@@ -60,7 +60,7 @@ export const home = {
     {
       number: 3,
       title: "Communicating Computational Research in AI Era",
-      label: "Hyperseminar #3 · Pavel Hájek",
+      speaker: "Pavel Hájek",
       videoId: "Gt77ciPD0kk",
       cover: publishingCover,
       resources: [
@@ -70,7 +70,7 @@ export const home = {
     {
       number: 4,
       title: "Geometry from Rewriting? - Preliminary discussion",
-      label: "Hyperseminar #4 · Pavel Hájek",
+      speaker: "Pavel Hájek",
       videoId: "3nvTsRoRjEY",
       cover: hyperseminarCover,
       resources: [
@@ -82,7 +82,7 @@ export const home = {
     {
       number: 5,
       title: "Why Lorentz Invariance Requires Multihistories & Token Deduplication",
-      label: "Hyperseminar #5 · Max Piskunov",
+      speaker: "Max Piskunov",
       videoId: "9VTmw3LzvDM",
       cover: lorentzCover,
       resources: [
