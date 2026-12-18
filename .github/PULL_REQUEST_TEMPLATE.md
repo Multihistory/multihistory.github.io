@@ -1,6 +1,9 @@
 ## Summary
 
-<!-- In one sentence, explain why this change is needed. -->
+<!--
+Focus on one purpose. Use short bullets and state each point once.
+In one sentence, explain why this change is needed.
+-->
 
 - <!-- Describe one change per bullet. -->
 

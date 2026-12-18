@@ -29,8 +29,7 @@
 
 ## Open a pull request
 
-- Focus on one purpose. Follow the prompts in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
-- Use short bullets and state each point once.
+- Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 ## Before publication
 
