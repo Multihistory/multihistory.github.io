@@ -45,24 +45,31 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
 ## 4. File map
 
 ```
-src/data/site.ts          name, url, base path, GitHub org, noindex, nav
-src/data/people.json      members
-src/data/timeline.json    every timeline entry (detailed page; `key` entries also on the home page)
-src/data/streams.json     "Streams of ideas at a glance" cards on the home page
-src/data/projects.json    "Active projects" cards
-src/data/resources.json   "Code and tools" cards
-src/data/statements/*.md  personal statements, one file per member (verbatim)
-src/pages/index.astro     home: hero, contributions, people, projects, timeline summary, resources
-src/pages/timeline.astro  detailed timeline with person filter (?person=<slug>)
-src/pages/statements.astro all statements, anchored by slug (#pavel-hajek)
-src/layouts/Layout.astro  header, nav, footer (disclaimer), meta tags, noindex
-src/components/Timeline.astro       timeline drawn as a causal-graph spine
-src/components/MultiwayGraph.astro  build-time SVG multiway graph (hero illustration)
-src/lib/multiway.ts       string-rewriting multiway graph and layered layout
-src/lib/multihistory.ts   data helpers: people, photos, statements, timeline sorting, link()
-src/styles/global.css     palette, fonts, shared classes; reset.css and scale.css are generic
-src/assets/*.jpg          member photos (resized at build by astro:assets)
-public/favicon.svg, public/_headers
+src/data/site.ts                   site settings, navigation links and disclaimer
+src/data/home.ts                   introduction, seminars, guide covers, featured people and milestones
+src/data/research.ts               research guide slugs, titles, questions and tags
+src/data/people.json               member profiles
+src/data/statements/*.md           personal statements, one file per member (verbatim)
+src/data/timeline.json             entries for the detailed timeline
+src/data/streams.json              streams of ideas on /topics/
+src/data/projects.json             active projects on /projects/
+src/data/resources.json            code and tools on /resources/
+
+src/pages/index.astro              homepage and section navigation
+src/pages/hyperseminar.astro       recordings and materials
+src/pages/guides/index.astro       list of research guides
+src/pages/guides/[slug].astro      individual guide pages
+src/pages/statements.astro         statements anchored by member slug (#pavel-hajek)
+src/pages/timeline.astro           detailed timeline with person filter (?person=<slug>)
+src/pages/website/[...page].astro  redirects for legacy /website/ URLs
+src/layouts/Layout.astro           header, navigation, footer and metadata
+src/components/Timeline.astro      timeline drawn as a causal-graph spine
+src/lib/multihistory.ts            profiles, photos, statements, timeline sorting and link()
+src/styles/global.css              palette, fonts and shared classes
+src/assets/*.jpg                   member photos
+src/assets/home/*.jpg              recording and guide covers
+public/multihistory-mark.svg       homepage and header mark
+public/hyperseminar/               downloadable seminar materials
 ```
 
 ## 5. Data formats
@@ -82,13 +89,14 @@ public/favicon.svg, public/_headers
 { "date": "2025-01-16", "type": "Course", "people": ["pavel-hajek", "carlos-zapata-carratala"],
   "html": "One or two factual sentences; inline <a>, <code> allowed.",
   "sources": [{ "label": "Project", "href": "https://…" }],
-  "statement": "pavel-hajek", "key": true }
+  "statement": "pavel-hajek" }
 ```
 
 - `date` is `YYYY-MM-DD`, `YYYY-MM` or `YYYY`. A year-only date sorts at the start of its year, so prefer a month.
 - `type` is free text. In use: Code, Paper, Bulletin, Talk, Livestream, Course, Credit, Role, Grant, Event, Post, Idea, Statement, Milestone.
-- `statement` is a slug or a list of slugs; it adds "X's statement" links.
-- `key: true` also shows the entry in the home-page summary. Keep that summary to about 20–25 entries.
+- Always include the `sources` array. Use `"sources": []` when the only evidence is a personal statement.
+- `statement` is a slug or a list of slugs. It adds links to the corresponding statements.
+- Edit `home.milestones` in `src/data/home.ts` to change the homepage timeline. The legacy `key` field has no effect.
 - `context: true` with `people: []` marks a milestone of the WPP itself, drawn as a grey hollow node and toggled by the "Project milestones" checkbox.
 
 **Stream** (`streams.json`): `{ "title", "years", "people": [slugs], "html", "evidence": [ {label, href} ] }`.
@@ -97,7 +105,7 @@ public/favicon.svg, public/_headers
 
 **Resource** (`resources.json`): `{ "name", "kind", "people", "href", "html" }`.
 
-**Statement** (`statements/<slug>.md`): front matter `person: <slug>`, `received: YYYY-MM-DD`, and an optional `note:` that is shown next to the date (e.g. "Initial notes, to be expanded."). The body is Markdown. People without a statement are listed as "Statements forthcoming from …".
+**Statement** (`statements/<slug>.md`): front matter `person: <slug>`, `received: YYYY-MM-DD`, and an optional `note:` that is shown next to the date (e.g. "Initial notes, to be expanded."). The body is Markdown. Members without a statement have a card marked "Statement forthcoming."
 
 **Internal links in data files** are written `~/path`, e.g. `~/statements/#pavel-hajek` or `~/timeline/?person=max-piskunov`. `link()` resolves them against `site.base`, so they keep working if the site moves under a sub-path. In `.astro` files, build internal links with `href("/path")` from `src/data/site.ts`.
 
@@ -117,7 +125,7 @@ The style is a "computational notebook" look, light with a dark counterpart, ins
   - The dark scheme is slate with warm off-white text. Keep it distinct from the dark theme of Arity Science, which is a near-black purple.
 - "Cells" (`.cell`) are cards on the panel colour (white, or slate in the dark scheme) with a thin warm border. Section labels (`.label`) are orange monospace with a dot.
 - **Hero and logo:** the token–event diamond has a blue input token, two amber events and a shared blue output token. The homepage image alternative text and the SVG descriptions give the directed graph as a Wolfram Language expression. The same mark is used in the header and social card. The favicon uses heavier strokes for small sizes.
-- **Motion:** keep it subtle and CSS-only, and respect `prefers-reduced-motion` (handled globally). The only client script is the person filter on the timeline page.
+- **Motion:** keep animations subtle and CSS-only. Respect `prefers-reduced-motion`. Client scripts handle homepage navigation and carousels, timeline filters and legacy redirects.
 
 ## 7. Decisions already made with the owner (do not undo without asking)
 
