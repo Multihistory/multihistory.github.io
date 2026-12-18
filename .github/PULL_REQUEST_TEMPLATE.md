@@ -2,6 +2,7 @@
 
 <!--
 Focus on one purpose. Use short bullets and state each point once.
+Omit paths, settings, tests and troubleshooting details specific to your machine.
 In one sentence, explain why this change is needed.
 -->
 
