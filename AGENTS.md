@@ -1,6 +1,6 @@
 # Context for AI agents editing this website
 
-Read this whole file before changing anything. It is written for any AI agent or developer, not a specific tool.
+Read this whole file and [CONTRIBUTING.md](CONTRIBUTING.md) before changing anything.
 
 ## 1. What this site is
 
