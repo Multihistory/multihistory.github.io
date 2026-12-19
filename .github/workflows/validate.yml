@@ -1,0 +1,42 @@
+name: Validate website
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "^22.23.4"
+          cache: npm
+      - run: npm ci
+      - run: npm run check:content -- --base "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: npm test
+      - run: npm run build
+  youtube:
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "^22.23.4"
+      - name: Validate published YouTube metadata
+        run: |
+          if git cat-file -e "$BASE_SHA:scripts/check_youtube.mjs" 2>/dev/null; then
+            npm run check:youtube -- --base "$BASE_SHA"
+          else
+            npm run check:youtube
+          fi
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

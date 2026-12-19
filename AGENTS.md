@@ -64,11 +64,15 @@ src/assets/home/*.jpg              guide covers
 src/assets/hyperseminar/           recording thumbnails by seminar number
 public/multihistory-mark.svg       homepage and header mark
 public/hyperseminar/               downloadable seminar materials
+scripts/check_content.mjs          content validation used locally and in CI
+scripts/check_youtube.mjs          published YouTube metadata validation
+scripts/youtube_format.mjs         YouTube title and description conventions
+scripts/*.test.mjs                validation tests
 ```
 
 ## 5. Data formats
 
-**Hyperseminar** (`hyperseminars.json`). Follow the [hyperseminar format](CONTRIBUTING.md#add-a-hyperseminar) for recording data and associated files.
+**Hyperseminar** (`hyperseminars.json`). Follow the [hyperseminar format](CONTRIBUTING.md#add-a-hyperseminar) for recording data and associated files, and [YouTube metadata conventions](CONTRIBUTING.md#youtube-recording-metadata) for new recordings.
 
 **Person** (`people.json`, in display order):
 
