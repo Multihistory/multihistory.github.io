@@ -18,7 +18,7 @@
 ## Add a hyperseminar
 
 - Append one record to `src/data/hyperseminars.json`. Keep the records in ascending order, starting at #0, and use the next unused integer without changing previous numbers.
-- Use the recording's title, the speaker's full name (or `null` for a session without an identified speaker), and its unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
+- Use the session topic as `title`, the speaker's full name (or `null` for a session without an identified speaker), and its unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
 - Save the thumbnail as `src/assets/hyperseminar/NN/thumbnail.jpg` or `thumbnail.png`, where `NN` is the seminar number padded to at least two digits.
 - Save local materials directly in `public/hyperseminar/NN/`. Use lowercase words separated by underscores and a lowercase file extension, for example `presentation.pdf`, `whiteboard.excalidraw` or `research_notes.pdf`. Use `presentation.pdf` for the main slides and add a topic or author qualifier for additional materials.
 - Use concise labels that identify each material, for example `Presentation (PDF)`, `Whiteboard (PNG)` or `Excalidraw`. Add `download: true` when the browser should download a source file directly.
@@ -42,7 +42,53 @@ For example, the record for a new seminar #6 could be
 ```
 
 Replace the example metadata with the actual recording details and include all referenced local files.
+Run `npm run check:content` to validate the record format, numbering, link syntax and local files.
+Pull request checks also compare with the base branch to prevent removing numbered entries or changing the number of an existing video ID.
 Review the recording title, speaker credit, external links and publication permission.
+
+### YouTube recording metadata
+
+For new recordings, publish the YouTube title in the form `Hyperseminar #N: Topic – Speaker Name`.
+Omit the speaker suffix when `speaker` is `null`.
+The topic comes from the record's `title`.
+If the full title exceeds YouTube's 100-character limit, add `youtubeTopic` to the record with a shorter version of the topic that preserves the meaning and speaker credit.
+
+Use the speaker's agreed abstract as one or more plain-text paragraphs in the YouTube description.
+An introductory `Speaker:`, `Time:` or `Abstract:` field is optional.
+Include additional links in an optional final `Resources:` section.
+For example
+
+```text
+[Speaker-approved abstract]
+
+Resources:
+
+- Research article — https://example.org/article
+```
+
+Replace the example text and link with the actual abstract and resources.
+Omit the resources section when there are no links.
+Keep the description within 5,000 characters, with unique resource URLs and no angle brackets.
+Keep the title, time and speaker (when identified) in the session's local `Description.md` planning record.
+Review the abstract's mathematical claims, wording, attribution and links before publication.
+
+#### Check YouTube metadata in CI
+
+Pull requests validate the actual published YouTube title, description and channel for new or changed recording metadata, starting with seminar #5 as the first recording to adopt the standard.
+The initial rollout checks seminar #5 against its published YouTube metadata.
+The title is compared with the title generated from the manifest, and the description is checked for an abstract and correctly formatted resource links.
+Earlier recordings are exempt from these new metadata checks.
+Changes to material files or other site content without recording metadata changes do not make a YouTube API request.
+An unavailable recording, metadata mismatch or missing credential fails the live check when there is a recording to validate.
+
+To configure the live check, a repository maintainer must enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) in a Google Cloud project, create an API key in [Credentials](https://console.cloud.google.com/apis/credentials) and restrict the key to the YouTube Data API v3.
+Store the key as the Actions repository secret `YOUTUBE_API_KEY` under Settings → Secrets and variables → Actions.
+The [YouTube API authorization guide](https://developers.google.com/youtube/data/guides/authentication) explains the credentials required to read public metadata.
+Keep the key outside the repository.
+GitHub withholds repository secrets from fork pull requests, so a maintainer must use a branch in this repository to run the live check for a fork contribution with new recording metadata.
+
+With `YOUTUBE_API_KEY` supplied in the local environment, run `npm run check:youtube` to check all recordings from #5 onward.
+Run `npm run check:youtube -- --base origin/main` to check only additions and recording metadata changes relative to the main branch.
 
 ## Open a pull request
 
@@ -52,7 +98,8 @@ Review the recording title, speaker credit, external links and publication permi
 
 ## Before publication
 
-- Run `npm ci` and then `npm run build`. Fix any build errors before publishing.
+- Run `npm ci`, `npm run check:content`, `npm test` and `npm run build`. Fix any errors before publishing.
+- For newly added or changed recording metadata from #5 onward, run the YouTube metadata check.
 - Inspect every changed page at 1280px and 390px in both light and dark modes. At 390px, confirm that the page fits without horizontal scrolling.
 
 ## Mathematical writing

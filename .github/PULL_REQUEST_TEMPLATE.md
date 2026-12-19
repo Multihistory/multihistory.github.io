@@ -15,7 +15,7 @@ Introduce the problem or goal in one short sentence if needed.
 
 <!--
 Report which checks passed, failed or were skipped.
-For hyperseminars, verify the recording, speaker and material links.
+For hyperseminars, report the content and YouTube metadata checks and verify the recording, speaker and material links.
 For content, show how to verify wording, attribution and links. Flag inaccessible sources.
 For research, link to the relevant argument or computation.
 
