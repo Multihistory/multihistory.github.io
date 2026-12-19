@@ -7,10 +7,6 @@ import { metadataPath, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const coverDirectory = "src/assets/hyperseminar";
 const materialDirectory = "public/hyperseminar";
-const legacyMaterialUrls = new Set([
-  "/hyperseminar/02/multihistory-initial-meeting.pdf",
-  "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf",
-]);
 const siteOrigin = "https://multihistory.org";
 const errors = [];
 
@@ -31,7 +27,6 @@ function main() {
 
   const expectedCovers = new Set();
   const expectedMaterials = new Set();
-  const referencedLegacyUrls = new Set();
   const videoIds = new Set();
   const seminarDirectories = new Set();
   for (const [number, seminar] of seminars.entries()) {
@@ -63,11 +58,12 @@ function main() {
     } else {
       expectedCovers.add(seminar.cover);
     }
-    checkResources(seminar.resources, folder, context, expectedMaterials, referencedLegacyUrls);
+    checkResources(seminar.resources, folder, context, expectedMaterials);
   }
 
-  for (const href of legacyMaterialUrls) {
-    if (!referencedLegacyUrls.has(href)) errors.push(`${href}: retain this published legacy material URL in its Hyperseminar record.`);
+  const foundingResources = seminars[2]?.resources;
+  if (!Array.isArray(foundingResources) || !foundingResources.some((resource) => resource?.href === "/hyperseminar/02/presentation.pdf")) {
+    errors.push("Hyperseminar #2: include /hyperseminar/02/presentation.pdf for the founding meeting links.");
   }
   checkInventory(coverDirectory, seminarDirectories, expectedCovers);
   checkInventory(materialDirectory, seminarDirectories, expectedMaterials);
@@ -96,7 +92,7 @@ function checkFields(value, allowed, context) {
   }
 }
 
-function checkResources(resources, folder, seminarContext, expectedMaterials, referencedLegacyUrls) {
+function checkResources(resources, folder, seminarContext, expectedMaterials) {
   if (!Array.isArray(resources)) {
     errors.push(`${seminarContext}: resources must be an array.`);
     return;
@@ -121,7 +117,6 @@ function checkResources(resources, folder, seminarContext, expectedMaterials, re
     const pathname = localMaterialPath(resource.href, folder, context);
     if (pathname !== undefined) {
       expectedMaterials.add(`public${pathname}`);
-      if (legacyMaterialUrls.has(resource.href)) referencedLegacyUrls.add(resource.href);
     }
   }
 }
@@ -157,7 +152,7 @@ function localMaterialPath(href, folder, context) {
     return;
   }
   const filename = pathname.slice(prefix.length);
-  if (!legacyMaterialUrls.has(pathname) && !/^[a-z0-9]+(?:_[a-z0-9]+)*\.[a-z0-9]+$/.test(filename)) {
+  if (!/^[a-z0-9]+(?:_[a-z0-9]+)*\.[a-z0-9]+$/.test(filename)) {
     errors.push(`${context}: material filename must be lowercase snake_case with a lowercase extension, found ${filename}.`);
     return;
   }

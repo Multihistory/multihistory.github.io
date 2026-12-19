@@ -20,7 +20,7 @@
 - Append one record to `src/data/hyperseminars.json`. Keep the records in ascending order, starting at #0, and use the next unused integer without changing previous numbers.
 - Use the session topic as `title`, the speaker's full name (or `null` for a session without an identified speaker), and its unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
 - Save the thumbnail as `src/assets/hyperseminar/NN/thumbnail.jpg` or `thumbnail.png`, where `NN` is the seminar number padded to at least two digits.
-- Save local materials directly in `public/hyperseminar/NN/`. Use lowercase words separated by underscores and a lowercase file extension, for example `presentation.pdf`, `whiteboard.excalidraw` or `research_notes.pdf`. Keep published URLs stable, including the legacy filenames for #2 and #3.
+- Save local materials directly in `public/hyperseminar/NN/`. Use lowercase words separated by underscores and a lowercase file extension, for example `presentation.pdf`, `whiteboard.excalidraw` or `research_notes.pdf`. Use `presentation.pdf` for the main slides and add a topic or author qualifier for additional materials.
 - Use concise labels that identify each material, for example `Presentation (PDF)`, `Whiteboard (PNG)` or `Excalidraw`. Add `download: true` when the browser should download a source file directly.
 - Reference every local file with `/hyperseminar/NN/filename.ext`. Use absolute HTTP(S) URLs for external materials and site-relative paths for other pages on this site.
 - List the most important materials first. The homepage shows up to two, with a More link to the full list if needed. An empty `resources` array is valid.

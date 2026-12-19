@@ -15,7 +15,7 @@ const seminars = seminarData.map((seminar) => ({
 
 export const foundingSeminar = seminars[2];
 export const foundingPresentation = foundingSeminar.resources.find(
-  (resource) => resource.href === "/hyperseminar/02/multihistory-initial-meeting.pdf",
+  (resource) => resource.href === "/hyperseminar/02/presentation.pdf",
 )!;
 export const initialSeminars = seminars.slice(0, 3);
 
