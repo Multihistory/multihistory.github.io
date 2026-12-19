@@ -38,7 +38,8 @@ The owner's stated purpose, to keep in mind on every edit: *the goal is not to a
 
 ```
 src/data/site.ts                   site settings, navigation links and disclaimer
-src/data/home.ts                   introduction, seminars, guide covers, featured people and milestones
+src/data/home.ts                   introduction, guide covers, featured people and milestones
+src/data/hyperseminars.json        recordings, speakers, thumbnails and materials
 src/data/research.ts               research guide slugs, titles, questions and tags
 src/data/people.json               member profiles
 src/data/statements/*.md           personal statements, one file per member (verbatim)
@@ -59,12 +60,16 @@ src/components/Timeline.astro      timeline drawn as a causal-graph spine
 src/lib/multihistory.ts            profiles, photos, statements, timeline sorting and link()
 src/styles/global.css              palette, fonts and shared classes
 src/assets/*.jpg                   member photos
-src/assets/home/*.jpg              recording and guide covers
+src/assets/home/*.jpg              guide covers
+src/assets/hyperseminar/           recording thumbnails by seminar number
 public/multihistory-mark.svg       homepage and header mark
 public/hyperseminar/               downloadable seminar materials
+scripts/check_content.mjs          content validation used locally and in CI
 ```
 
 ## 5. Data formats
+
+**Hyperseminar** (`hyperseminars.json`). Follow the [hyperseminar format](CONTRIBUTING.md#add-a-hyperseminar) for recording data and associated files.
 
 **Person** (`people.json`, in display order):
 

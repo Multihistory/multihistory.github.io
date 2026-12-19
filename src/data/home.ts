@@ -1,31 +1,23 @@
-import openingCover from "../assets/hyperseminar/00/thumbnail.jpg";
-import arityCover from "../assets/hyperseminar/01/thumbnail.jpg";
-import kickoffCover from "../assets/hyperseminar/02/thumbnail.jpg";
-import publishingCover from "../assets/hyperseminar/03/thumbnail.jpg";
-import hyperseminarCover from "../assets/hyperseminar/04/thumbnail.png";
-import lorentzCover from "../assets/home/hyperseminar-5.png";
+import type { ImageMetadata } from "astro";
 import geometryCover from "../assets/home/emergent-geometry.jpg";
 import spacetimeCover from "../assets/home/emergent-spacetime.jpg";
+import seminarData from "./hyperseminars.json";
 import { site } from "./site";
 
-export const foundingSeminar = {
-  number: 2,
-  title: "Kick-Starting Multihistory Science",
-  speaker: "Pavel Hájek",
-  videoId: "ssW5TOolokQ",
-  cover: kickoffCover,
-  resources: [
-    { label: "Presentation (PDF)", href: "/hyperseminar/02/multihistory-initial-meeting.pdf" },
-    { label: "Whiteboard (PNG)", href: "/hyperseminar/02/whiteboard.png" },
-    { label: "Excalidraw", href: "/hyperseminar/02/whiteboard.excalidraw", download: true },
-  ],
-} as const;
+const covers = import.meta.glob<ImageMetadata>("/src/assets/hyperseminar/*/thumbnail.{jpg,png}", {
+  eager: true,
+  import: "default",
+});
+const seminars = seminarData.map((seminar) => ({
+  ...seminar,
+  cover: covers[`/${seminar.cover}`],
+}));
 
-export const initialSeminars = [
-  { number: 0, title: "Opening session", speaker: null, videoId: "7yZdt7J2mkc", cover: openingCover, resources: [] },
-  { number: 1, title: "Arity Science Findings", speaker: "Carlos Zapata-Carratalá", videoId: "7u6_pvzH_qA", cover: arityCover, resources: [] },
-  foundingSeminar,
-] as const;
+export const foundingSeminar = seminars[2];
+export const foundingPresentation = foundingSeminar.resources.find(
+  (resource) => resource.href === "/hyperseminar/02/multihistory-initial-meeting.pdf",
+)!;
+export const initialSeminars = seminars.slice(0, 3);
 
 export const home = {
   introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
@@ -55,46 +47,7 @@ export const home = {
     { date: "2025-06-04", label: "Causality, Observers and Computation grant", href: "https://www.templeton.org/grant/causality-observers-and-computation-a-new-approach-to-fundamental-physics-and-metamathematics" },
     { date: "2026-11-02", label: "Multihistory Science begins", href: "~/timeline/" },
   ],
-  seminars: [
-    ...initialSeminars,
-    {
-      number: 3,
-      title: "Communicating Computational Research in AI Era",
-      speaker: "Pavel Hájek",
-      videoId: "Gt77ciPD0kk",
-      cover: publishingCover,
-      resources: [
-        { label: "Presentation (PDF)", href: "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" },
-      ],
-    },
-    {
-      number: 4,
-      title: "Geometry from Rewriting? - Preliminary discussion",
-      speaker: "Pavel Hájek",
-      videoId: "3nvTsRoRjEY",
-      cover: hyperseminarCover,
-      resources: [
-        { label: "Whiteboard (recovered views PDF)", href: "/hyperseminar/04/whiteboard.pdf" },
-        { label: "EmergentGeometry (README)", href: "https://github.com/Multihistory/EmergentGeometry#readme" },
-        { label: "ProtoGeometry guide", href: "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" },
-      ],
-    },
-    {
-      number: 5,
-      title: "Why Lorentz Invariance Requires Multihistories & Token Deduplication",
-      speaker: "Max Piskunov",
-      videoId: "9VTmw3LzvDM",
-      cover: lorentzCover,
-      resources: [
-        { label: "Presentation (PDF)", href: "/hyperseminar/05/presentation.pdf" },
-        { label: "Token Deduplication Validity (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
-        { label: "Folded Evolution (draft)", href: "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
-        { label: "Petri-net unfolding paper", href: "https://www.cse.iitb.ac.in/~akshayss/courses/cs735/fmsd.pdf" },
-        { label: "Sprinkling theorem", href: "https://arxiv.org/abs/gr-qc/0605006" },
-        { label: "SetReplace", href: "https://github.com/maxitg/SetReplace" },
-      ],
-    },
-  ].reverse(),
+  seminars: [...seminars].reverse(),
   guideCovers: {
     spacetime: spacetimeCover,
     geometry: geometryCover,

@@ -1,0 +1,67 @@
+[
+  {
+    "number": 0,
+    "title": "Opening session",
+    "speaker": null,
+    "videoId": "7yZdt7J2mkc",
+    "cover": "src/assets/hyperseminar/00/thumbnail.jpg",
+    "resources": []
+  },
+  {
+    "number": 1,
+    "title": "Arity Science Findings",
+    "speaker": "Carlos Zapata-Carratalá",
+    "videoId": "7u6_pvzH_qA",
+    "cover": "src/assets/hyperseminar/01/thumbnail.jpg",
+    "resources": []
+  },
+  {
+    "number": 2,
+    "title": "Kick-Starting Multihistory Science",
+    "speaker": "Pavel Hájek",
+    "videoId": "ssW5TOolokQ",
+    "cover": "src/assets/hyperseminar/02/thumbnail.jpg",
+    "resources": [
+      { "label": "Presentation (PDF)", "href": "/hyperseminar/02/multihistory-initial-meeting.pdf" },
+      { "label": "Whiteboard (PNG)", "href": "/hyperseminar/02/whiteboard.png" },
+      { "label": "Excalidraw", "href": "/hyperseminar/02/whiteboard.excalidraw", "download": true }
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Communicating Computational Research in AI Era",
+    "speaker": "Pavel Hájek",
+    "videoId": "Gt77ciPD0kk",
+    "cover": "src/assets/hyperseminar/03/thumbnail.jpg",
+    "resources": [
+      { "label": "Presentation (PDF)", "href": "/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf" }
+    ]
+  },
+  {
+    "number": 4,
+    "title": "Geometry from Rewriting? - Preliminary discussion",
+    "speaker": "Pavel Hájek",
+    "videoId": "3nvTsRoRjEY",
+    "cover": "src/assets/hyperseminar/04/thumbnail.png",
+    "resources": [
+      { "label": "Whiteboard (recovered views PDF)", "href": "/hyperseminar/04/whiteboard.pdf" },
+      { "label": "EmergentGeometry (README)", "href": "https://github.com/Multihistory/EmergentGeometry#readme" },
+      { "label": "ProtoGeometry guide", "href": "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" }
+    ]
+  },
+  {
+    "number": 5,
+    "title": "Why Lorentz Invariance Requires Multihistories & Token Deduplication",
+    "speaker": "Max Piskunov",
+    "videoId": "9VTmw3LzvDM",
+    "cover": "src/assets/hyperseminar/05/thumbnail.png",
+    "resources": [
+      { "label": "Presentation (PDF)", "href": "/hyperseminar/05/presentation.pdf" },
+      { "label": "Token Deduplication Validity (draft)", "href": "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
+      { "label": "Folded Evolution (draft)", "href": "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
+      { "label": "Petri-net unfolding paper", "href": "https://www.cse.iitb.ac.in/~akshayss/courses/cs735/fmsd.pdf" },
+      { "label": "Sprinkling theorem", "href": "https://arxiv.org/abs/gr-qc/0605006" },
+      { "label": "SetReplace", "href": "https://github.com/maxitg/SetReplace" }
+    ]
+  }
+]
