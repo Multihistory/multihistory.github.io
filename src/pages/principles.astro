@@ -1,6 +1,6 @@
 ---
 import { href } from "../data/site";
-import { initialSeminars } from "../data/home";
+import { foundingPresentation, foundingSeminar, initialSeminars } from "../data/home";
 import Layout from "../layouts/Layout.astro";
 
 const principles = [
@@ -32,7 +32,7 @@ const principles = [
         {initialSeminars.map((seminar) => (
           <li>
             <a href={`https://www.youtube.com/watch?v=${seminar.videoId}`}>Hyperseminar #{seminar.number} · {seminar.title}</a>
-            {seminar.number === 2 && <a href={href("/hyperseminar/02/multihistory-initial-meeting.pdf")}>View presentation (PDF)</a>}
+            {seminar.number === foundingSeminar.number && <a href={href(foundingPresentation.href)}>View presentation (PDF)</a>}
           </li>
         ))}
       </ul>

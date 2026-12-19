@@ -1,9 +1,10 @@
 ## Summary
 
 <!--
-Focus on one purpose. Use short bullets and state each point once.
+Focus on one purpose. State each point once.
+Write short, self-contained bullets. Add context when the purpose is unclear.
 Omit paths, settings, tests and troubleshooting details specific to your machine.
-In one sentence, explain why this change is needed.
+Introduce the problem or goal in one short sentence if needed.
 -->
 
 - <!-- Describe one change per bullet. -->
@@ -14,6 +15,7 @@ In one sentence, explain why this change is needed.
 
 <!--
 Report which checks passed, failed or were skipped.
+For hyperseminars, verify the recording, speaker and material links.
 For content, show how to verify wording, attribution and links. Flag inaccessible sources.
 For research, link to the relevant argument or computation.
 

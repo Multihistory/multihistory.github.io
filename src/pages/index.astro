@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import SeminarMaterials from "../components/SeminarMaterials.astro";
 import { site, href } from "../data/site";
-import { home } from "../data/home";
+import { foundingPresentation, foundingSeminar, home } from "../data/home";
 import { researchAreas } from "../data/research";
 import { link, person, photo } from "../lib/multihistory";
 
@@ -35,7 +35,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
         <p class="hero-note">
           {home.purpose.map((part) => part.href ? <a href={href(part.href)}>{part.text}</a> : part.text)}
         </p>
-        <p class="hero-meeting"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and slides <span aria-hidden="true">→</span></a></p>
+        <p class="hero-meeting">Initial kick-start meeting: <a class="home-link" href={`https://www.youtube.com/watch?v=${foundingSeminar.videoId}`}>YouTube</a> · <a class="home-link" href={href(foundingPresentation.href)}>PDF slides</a></p>
       </div>
     </section>
 
@@ -56,13 +56,16 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
                 <span class="play" aria-hidden="true"></span>
               </div>
               <div class="video-info">
-                <p>{seminar.label}</p>
+                <p>Hyperseminar #{seminar.number}{seminar.speaker && ` · ${seminar.speaker}`}</p>
                 <h3>{seminar.title}</h3>
               </div>
             </a>
             {seminar.resources.length > 0 && (
               <div class="video-links" role="group" aria-label={`Resources for Hyperseminar #${seminar.number}`}>
-                <SeminarMaterials resources={seminar.resources} />
+                <SeminarMaterials resources={seminar.resources.slice(0, 2)} />
+                {seminar.resources.length > 2 && (
+                  <Fragment><span class="material-divider" aria-hidden="true">{"\u00a0· "}</span><a href={href(`/hyperseminar/#seminar-${seminar.number}`)} aria-label={`More materials for Hyperseminar #${seminar.number}`}>More →</a></Fragment>
+                )}
               </div>
             )}
           </li>
