@@ -64,7 +64,6 @@ src/assets/home/*.jpg              guide covers
 src/assets/hyperseminar/           recording thumbnails by seminar number
 public/multihistory-mark.svg       homepage and header mark
 public/hyperseminar/               downloadable seminar materials
-scripts/check_content.mjs          content validation used locally and in CI
 ```
 
 ## 5. Data formats

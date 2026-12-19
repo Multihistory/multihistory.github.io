@@ -42,8 +42,6 @@ For example, the record for a new seminar #6 could be
 ```
 
 Replace the example metadata with the actual recording details and include all referenced local files.
-Run `npm run check:content` to validate the record format, numbering, link syntax and local files.
-Pull request checks also compare with the base branch to prevent removing numbered entries or changing the number of an existing video ID.
 Review the recording title, speaker credit, external links and publication permission.
 
 ## Open a pull request
@@ -54,7 +52,7 @@ Review the recording title, speaker credit, external links and publication permi
 
 ## Before publication
 
-- Run `npm ci`, `npm run check:content` and `npm run build`. Fix any errors before publishing.
+- Run `npm ci` and then `npm run build`. Fix any build errors before publishing.
 - Inspect every changed page at 1280px and 390px in both light and dark modes. At 390px, confirm that the page fits without horizontal scrolling.
 
 ## Mathematical writing

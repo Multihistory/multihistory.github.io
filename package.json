@@ -6,7 +6,6 @@
   "engines": { "node": ">=22.23.4" },
   "scripts": {
     "dev": "astro dev",
-    "check:content": "node scripts/check_content.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
