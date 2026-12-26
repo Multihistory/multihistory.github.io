@@ -28,18 +28,12 @@
       {
         "label": "Presentation (PDF)",
         "kind": "presentation",
-        "href": "~/hyperseminar/02/kick-starting-multihistory-science-presentation-2026-11-20.pdf",
-        "legacyHrefs": ["~/hyperseminar/02/multihistory-initial-meeting.pdf"]
+        "href": "~/hyperseminar/02/kick-starting-multihistory-science-presentation-2026-11-20.pdf"
       },
-      {
-        "label": "Whiteboard (PNG)",
-        "href": "~/hyperseminar/02/kick-starting-multihistory-science-whiteboard-2026-11-20.png",
-        "legacyHrefs": ["~/hyperseminar/02/whiteboard.png"]
-      },
+      { "label": "Whiteboard (PNG)", "href": "~/hyperseminar/02/kick-starting-multihistory-science-whiteboard-2026-11-20.png" },
       {
         "label": "Excalidraw",
         "href": "~/hyperseminar/02/kick-starting-multihistory-science-whiteboard-2026-11-20.excalidraw",
-        "legacyHrefs": ["~/hyperseminar/02/whiteboard.excalidraw"],
         "download": true
       }
     ]
@@ -55,8 +49,7 @@
       {
         "label": "Presentation (PDF)",
         "kind": "presentation",
-        "href": "~/hyperseminar/03/communicating-computational-research-in-ai-era-presentation-2026-11-27.pdf",
-        "legacyHrefs": ["~/hyperseminar/03/multihistory-hyperseminar-2026-11-27.pdf"]
+        "href": "~/hyperseminar/03/communicating-computational-research-in-ai-era-presentation-2026-11-27.pdf"
       }
     ]
   },
@@ -70,8 +63,7 @@
     "resources": [
       {
         "label": "Whiteboard (recovered views PDF)",
-        "href": "~/hyperseminar/04/geometry-from-rewriting-preliminary-discussion-recovered-whiteboard-2026-12-04.pdf",
-        "legacyHrefs": ["~/hyperseminar/04/whiteboard.pdf"]
+        "href": "~/hyperseminar/04/geometry-from-rewriting-preliminary-discussion-recovered-whiteboard-2026-12-04.pdf"
       },
       { "label": "EmergentGeometry (README)", "href": "https://github.com/Multihistory/EmergentGeometry#readme" },
       { "label": "ProtoGeometry guide", "href": "https://www.wolframcloud.com/obj/hajek_pavel/ProtoGeometry/Documentation/guide/ProtoGeometryBranches.nb" }
@@ -88,8 +80,7 @@
       {
         "label": "Presentation (PDF)",
         "kind": "presentation",
-        "href": "~/hyperseminar/05/why-lorentz-invariance-requires-multihistories-and-token-deduplication-presentation-2026-12-11.pdf",
-        "legacyHrefs": ["~/hyperseminar/05/presentation.pdf"]
+        "href": "~/hyperseminar/05/why-lorentz-invariance-requires-multihistories-and-token-deduplication-presentation-2026-12-11.pdf"
       },
       { "label": "Token Deduplication Validity (draft)", "href": "https://github.com/maxitg/SetReplace/blob/folding/Research/TokenDeduplicationValidity/TokenDeduplicationValidity.md" },
       { "label": "Folded Evolution (draft)", "href": "https://github.com/maxitg/SetReplace/blob/folding/Research/FoldedEvolution/FoldedEvolution.md" },
