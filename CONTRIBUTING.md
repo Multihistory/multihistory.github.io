@@ -18,14 +18,14 @@
 ## Add a hyperseminar
 
 - Append one record to `src/data/hyperseminars.json`. Keep the records in ascending order, starting at #0, and use the next unused integer without changing previous numbers.
-- Use the session topic as `title`, the speaker's full name (or `null` for a session without an identified speaker), and its unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
+- Use one trimmed line for the session topic in `title`. Separate a subtitle with a spaced en dash (` – `). Set `speaker` to the speaker's full name (or `null` for a session without an identified speaker) and use the unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
 - Set `date` to the date the seminar took place in `YYYY-MM-DD` format.
 - Save the thumbnail as `src/assets/hyperseminar/NN/thumbnail.jpg` or `thumbnail.png`, where `NN` is the seminar number padded to at least two digits.
 - Save local materials directly in `public/hyperseminar/NN/`. Use `<session-topic>-<material-kind>-YYYY-MM-DD.ext` with lowercase words separated by hyphens and the seminar date immediately before the extension. Add an author or version before the date when needed to distinguish similar materials.
 - Use concise labels that identify each material, for example `Presentation (PDF)`, `Whiteboard (PNG)` or `Excalidraw`. Mark the main slides with `"kind": "presentation"`. Add `download: true` when the browser should download a source file directly.
 - Reference local files with `~/hyperseminar/NN/filename.ext`. Use `~/path` for other pages on this site and absolute HTTP(S) URLs for external resources.
 - When renaming a download, update site links in the same change. Update links in replay descriptions after the new URLs are live.
-- List the most important materials first. The homepage shows all links when there are up to three. For longer lists it shows the first two and a More link. An empty `resources` array is valid.
+- List the most important materials first. The homepage shows the first two material links and adds a More link when further materials are available. The archive lists every material. An empty `resources` array is valid.
 
 For example, the record for a new seminar #6 could be
 
@@ -101,7 +101,7 @@ Run `npm run check:youtube -- --base origin/main` to check only additions and re
 
 ## Before publication
 
-- Run `npm ci`, `npm run check:content`, `npm test` and `npm run build`. Fix any errors before publishing.
+- Run `npm ci`, `npm run check:content`, `npm test`, `npm run build` and `npm run check:rendered`. Fix any errors before publishing.
 - For newly added or changed recording metadata from #5 onward, run the YouTube metadata check.
 - Inspect every changed page at 1280px and 390px in both light and dark modes. At 390px, confirm that the page fits without horizontal scrolling.
 

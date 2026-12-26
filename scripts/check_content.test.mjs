@@ -71,6 +71,26 @@ test("dated material names and site-relative links pass validation", (t) => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("titles use a spaced en dash for subtitles and keep hyphens within words", (t) => {
+  const valid = checkFixture(t, {
+    update: (seminars) => { seminars[2].title = "Graph-based rewriting? – Preliminary discussion"; },
+  });
+  assert.equal(valid.status, 0, valid.stderr);
+
+  const invalid = checkFixture(t, {
+    update: (seminars) => {
+      seminars[0].title = " Set rewriting\n";
+      seminars[1].title = "Geometry from Rewriting? - Preliminary discussion";
+      seminars[2].title = "Combinatorial geometry — A discussion";
+    },
+  });
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /Hyperseminar #0: title must be a nonempty, trimmed line/);
+  for (const number of [1, 2]) {
+    assert.ok(invalid.stderr.includes(`Hyperseminar #${number}: use a spaced en dash (–) before a subtitle`));
+  }
+});
+
 test("material names need a topic, material kind and date in lowercase kebab case", (t) => {
   for (const filename of ["presentation.pdf", "slides-2026-11-20.pdf", "geometry_slides-2026-11-20.pdf"]) {
     const result = checkFixture(t, {

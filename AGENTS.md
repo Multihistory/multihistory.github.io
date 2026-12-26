@@ -65,6 +65,7 @@ src/assets/hyperseminar/           recording thumbnails by seminar number
 public/multihistory-mark.svg       homepage and header mark
 public/hyperseminar/               downloadable seminar materials
 scripts/check_content.mjs          content validation used locally and in CI
+scripts/check_rendered_hyperseminars.mjs  built homepage and archive validation
 scripts/check_youtube.mjs          published YouTube metadata validation
 scripts/youtube_format.mjs         YouTube title and description conventions
 scripts/*.test.mjs                validation tests

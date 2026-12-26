@@ -42,7 +42,11 @@ function main() {
     if (!isDate(seminar.date)) {
       errors.push(`${context}: date must be a calendar date in YYYY-MM-DD format.`);
     }
-    if (!isText(seminar.title)) errors.push(`${context}: title must be a nonempty string.`);
+    if (!isText(seminar.title) || seminar.title !== seminar.title.trim() || /[\r\n\u2028\u2029]/.test(seminar.title)) {
+      errors.push(`${context}: title must be a nonempty, trimmed line.`);
+    } else if (/\s[-—]\s/u.test(seminar.title)) {
+      errors.push(`${context}: use a spaced en dash (–) before a subtitle.`);
+    }
     if (seminar.speaker !== null && !isText(seminar.speaker)) errors.push(`${context}: speaker must be a nonempty string or null.`);
     if ("youtubeTopic" in seminar && !isText(seminar.youtubeTopic)) errors.push(`${context}: youtubeTopic must be a nonempty string when present.`);
     if (number >= firstStandardSeminarNumber) {

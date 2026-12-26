@@ -20,6 +20,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
       - run: npm test
       - run: npm run build
+      - run: npm run check:rendered
   youtube:
     needs: validate
     runs-on: ubuntu-latest

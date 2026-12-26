@@ -8,6 +8,7 @@
     "dev": "astro dev",
     "check:content": "node scripts/check_content.mjs",
     "check:youtube": "node scripts/check_youtube.mjs",
+    "check:rendered": "node scripts/check_rendered_hyperseminars.mjs",
     "test": "node --test scripts/*.test.mjs",
     "build": "astro build",
     "preview": "astro preview"
@@ -18,5 +19,8 @@
     "@fontsource-variable/source-sans-3": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.1",
     "astro": "^7.4.1"
+  },
+  "devDependencies": {
+    "parse5": "^8.1.1"
   }
 }
