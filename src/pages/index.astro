@@ -15,6 +15,7 @@ const pageSections = [
 ];
 const purposeDescription = home.purpose.map((part) => part.text).join("");
 const featuredPeople = home.people.map(person).filter((member) => member !== undefined);
+const foundingArchive = `/hyperseminar/#seminar-${foundingSeminar.number}`;
 ---
 <Layout description={`${home.introduction} ${purposeDescription}`}>
   <nav class="page-navigation" slot="page-navigation" aria-label="On this page">
@@ -35,7 +36,11 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
         <p class="hero-note">
           {home.purpose.map((part) => part.href ? <a href={href(part.href)}>{part.text}</a> : part.text)}
         </p>
-        <p class="hero-meeting">Initial kick-start meeting: <a class="home-link" href={`https://www.youtube.com/watch?v=${foundingSeminar.videoId}`}>YouTube</a> · <a class="home-link" href={href(foundingPresentation.href)}>PDF slides</a></p>
+        <p class="hero-meeting">
+          Kick-start meeting: <a class="home-link" href={`https://www.youtube.com/watch?v=${foundingSeminar.videoId}`}>YouTube</a>
+          <span aria-hidden="true">{"\u00a0· "}</span><a class="home-link" href={link(foundingPresentation.href)}>PDF slides</a>
+          <span aria-hidden="true">{"\u00a0· "}</span><a class="home-link" href={href(foundingArchive)}>All materials</a>
+        </p>
       </div>
     </section>
 
@@ -62,10 +67,10 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
             </a>
             {seminar.resources.length > 0 && (
               <div class="video-links" role="group" aria-label={`Resources for Hyperseminar #${seminar.number}`}>
-                <SeminarMaterials resources={seminar.resources.slice(0, 2)} />
-                {seminar.resources.length > 2 && (
-                  <Fragment><span class="material-divider" aria-hidden="true">{"\u00a0· "}</span><a href={href(`/hyperseminar/#seminar-${seminar.number}`)} aria-label={`More materials for Hyperseminar #${seminar.number}`}>More →</a></Fragment>
-                )}
+                <SeminarMaterials resources={seminar.resources.length > 3 ? [
+                  ...seminar.resources.slice(0, 2),
+                  { label: "More →", href: `~/hyperseminar/#seminar-${seminar.number}`, ariaLabel: `More materials for Hyperseminar #${seminar.number}` },
+                ] : seminar.resources} />
               </div>
             )}
           </li>
@@ -240,7 +245,7 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .hero p { color: var(--ink); font-size: clamp(1.06rem, 1.64vw, 1.32rem); line-height: 1.4; margin: 0; }
   .hero .hero-note { color: var(--muted); margin-top: .6rem; font-size: 1rem; }
   .hero-note a { color: var(--home-green); white-space: nowrap; }
-  .hero .hero-meeting { margin-top: .85rem; }
+  .hero .hero-meeting { color: var(--muted); font-size: .94rem; margin-top: .85rem; }
   .home-link { color: var(--home-green); font-size: .94rem; text-decoration: none; font-weight: 650; }
   .home-link:hover { color: var(--home-green); text-decoration: underline; }
   .hero-art {
