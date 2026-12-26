@@ -13,7 +13,7 @@
 - Prefer editing `src/data/` over changing page markup.
 - Use lowercase kebab case for new material and media filenames, for example `research-notes.pdf` and `cover-image.png`. Follow established names for routes, data identifiers and framework files.
 - Follow the existing design. Keep the footer disclaimer. Do not use Wolfram branding.
-- Add a redirect for each page URL you change or remove. Keep published download URLs working by retaining identical files at their original paths.
+- Add a redirect for each page URL you change or remove.
 
 ## Add a hyperseminar
 
@@ -24,7 +24,6 @@
 - Save local materials directly in `public/hyperseminar/NN/`. Use `<session-topic>-<material-kind>-YYYY-MM-DD.ext` with lowercase words separated by hyphens and the seminar date immediately before the extension. Add an author or version before the date when needed to distinguish similar materials.
 - Use concise labels that identify each material, for example `Presentation (PDF)`, `Whiteboard (PNG)` or `Excalidraw`. Mark the main slides with `"kind": "presentation"`. Add `download: true` when the browser should download a source file directly.
 - Reference local files with `~/hyperseminar/NN/filename.ext`. Use `~/path` for other pages on this site and absolute HTTP(S) URLs for external resources.
-- If a download gets a new filename after publication, keep the old file path and list its `~/hyperseminar/NN/filename.ext` in the resource's `legacyHrefs` array. The site links to the new filename.
 - List the most important materials first. The homepage shows all links when there are up to three. For longer lists it shows the first two and a More link. An empty `resources` array is valid.
 
 For example, the record for a new seminar #6 could be
@@ -45,8 +44,8 @@ For example, the record for a new seminar #6 could be
 ```
 
 Replace the example metadata with the actual recording details and include all referenced local files.
-Run `npm run check:content` to validate the record format, numbering, link syntax, dated filenames and copies of published downloads.
-Pull request checks also compare with the base branch to catch removed seminar numbers, reassigned video IDs and missing download paths.
+Run `npm run check:content` to validate the record format, numbering, link syntax and dated download filenames.
+Pull request checks also compare with the base branch to catch removed seminar numbers and reassigned video IDs.
 Review the recording title, speaker credit, external links and publication permission.
 
 ### YouTube recording metadata

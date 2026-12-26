@@ -2,7 +2,7 @@ import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkYouTubeTitle, firstStandardSeminarNumber } from "./youtube_format.mjs";
-import { listBaseFiles, metadataPath, readBaseSeminars } from "./hyperseminar_manifest.mjs";
+import { metadataPath, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const coverDirectory = "src/assets/hyperseminar";
@@ -27,7 +27,6 @@ function main() {
 
   const expectedCovers = new Set();
   const expectedMaterials = new Set();
-  const legacyMaterials = new Map();
   const videoIds = new Set();
   const seminarDirectories = new Set();
   for (const [number, seminar] of seminars.entries()) {
@@ -62,7 +61,7 @@ function main() {
     } else {
       expectedCovers.add(seminar.cover);
     }
-    checkResources(seminar, folder, context, expectedMaterials, legacyMaterials);
+    checkResources(seminar, folder, context, expectedMaterials);
   }
 
   const foundingResources = seminars[2]?.resources;
@@ -75,18 +74,16 @@ function main() {
     !/^~\/hyperseminar\/02\/[^/?#]+\.pdf(?:[?#]|$)/.test(foundingHref)) {
     errors.push('Hyperseminar #2: include one local PDF with kind "presentation" for the founding meeting links.');
   }
-  const allMaterials = new Set([...expectedMaterials, ...legacyMaterials.keys()]);
   checkInventory(coverDirectory, seminarDirectories, expectedCovers);
-  const actualMaterials = checkInventory(materialDirectory, seminarDirectories, allMaterials);
-  checkLegacyCopies(legacyMaterials, expectedMaterials, actualMaterials);
-  checkBase(seminars, allMaterials, process.argv.slice(2));
+  checkInventory(materialDirectory, seminarDirectories, expectedMaterials);
+  checkBase(seminars, process.argv.slice(2));
 
   if (errors.length > 0) {
     console.error(`${metadataPath}: content validation failed.`);
     for (const error of errors) console.error(`- ${error}`);
     process.exitCode = 1;
   } else {
-    console.log(`Validated ${seminars.length} Hyperseminars and ${allMaterials.size} local material files.`);
+    console.log(`Validated ${seminars.length} Hyperseminars and ${expectedMaterials.size} local material files.`);
   }
 }
 
@@ -110,7 +107,7 @@ function checkFields(value, allowed, context) {
   }
 }
 
-function checkResources({ resources, date }, folder, seminarContext, expectedMaterials, legacyMaterials) {
+function checkResources({ resources, date }, folder, seminarContext, expectedMaterials) {
   if (!Array.isArray(resources)) {
     errors.push(`${seminarContext}: resources must be an array.`);
     return;
@@ -122,7 +119,7 @@ function checkResources({ resources, date }, folder, seminarContext, expectedMat
       errors.push(`${context}: expected a resource record.`);
       continue;
     }
-    checkFields(resource, ["label", "href", "download", "kind", "legacyHrefs"], context);
+    checkFields(resource, ["label", "href", "download", "kind"], context);
     if (!isText(resource.label)) errors.push(`${context}: label must be a nonempty string.`);
     if ("download" in resource && typeof resource.download !== "boolean") errors.push(`${context}: download must be boolean when present.`);
     if ("kind" in resource && resource.kind !== "presentation") errors.push(`${context}: kind must be "presentation" when present.`);
@@ -143,9 +140,6 @@ function checkResources({ resources, date }, folder, seminarContext, expectedMat
         errors.push(`${context}: material filename date must match the Hyperseminar date, found ${filename}.`);
       }
       expectedMaterials.add(material);
-    }
-    if ("legacyHrefs" in resource) {
-      checkLegacyHrefs(resource.legacyHrefs, material, folder, context, legacyMaterials);
     }
   }
 }
@@ -187,35 +181,6 @@ function localMaterialPath(href, folder, context) {
   return `public${pathname}`;
 }
 
-function checkLegacyHrefs(hrefs, material, folder, context, legacyMaterials) {
-  if (!material || !Array.isArray(hrefs) || !hrefs.every(isText)) {
-    errors.push(`${context}: legacyHrefs must be an array of old paths for a local material file.`);
-    return;
-  }
-  for (const href of hrefs) {
-    const legacy = localMaterialPath(href, folder, context);
-    if (!legacy || href !== `~${legacy.slice("public".length)}`) {
-      errors.push(`${context}: legacy href must be a file path without a query or fragment, found ${href}.`);
-    } else if (legacyMaterials.has(legacy)) {
-      errors.push(`${context}: duplicate legacy href ${href}.`);
-    } else {
-      legacyMaterials.set(legacy, material);
-    }
-  }
-}
-
-function checkLegacyCopies(legacyMaterials, expectedMaterials, actualMaterials) {
-  for (const [legacy, material] of legacyMaterials) {
-    if (expectedMaterials.has(legacy)) {
-      errors.push(`${legacy}: a legacy file path cannot also be a canonical material path.`);
-    } else if (actualMaterials.has(legacy) && actualMaterials.has(material)) {
-      if (!readFileSync(join(root, legacy)).equals(readFileSync(join(root, material)))) {
-        errors.push(`${legacy}: legacy file must match ${material}.`);
-      }
-    }
-  }
-}
-
 function checkInventory(directory, seminarDirectories, expectedFiles) {
   const actualFiles = new Set();
   for (const folder of listEntries(directory)) {
@@ -242,7 +207,6 @@ function checkInventory(directory, seminarDirectories, expectedFiles) {
   for (const file of actualFiles) {
     if (!expectedFiles.has(file)) errors.push(`${file}: file is not referenced in ${metadataPath}.`);
   }
-  return actualFiles;
 }
 
 function listEntries(directory) {
@@ -259,17 +223,15 @@ function listEntries(directory) {
   }
 }
 
-function checkBase(seminars, materials, args) {
+function checkBase(seminars, args) {
   if (args.length === 0) return;
   if (args.length !== 2 || args[0] !== "--base") {
     errors.push("Usage: node scripts/check_content.mjs [--base <git-revision>]");
     return;
   }
   let baseSeminars;
-  let baseMaterials;
   try {
     baseSeminars = readBaseSeminars(args[1]);
-    baseMaterials = listBaseFiles(args[1], materialDirectory);
   } catch (error) {
     errors.push(`Cannot read base revision ${args[1]}: ${error.stderr?.trim() || error.message}`);
     return;
@@ -280,11 +242,6 @@ function checkBase(seminars, materials, args) {
     if (!numbers.has(previous.number)) errors.push(`Hyperseminar #${previous.number}: previously published numbers must be retained.`);
     if (numbersByVideo.has(previous.videoId) && numbersByVideo.get(previous.videoId) !== previous.number) {
       errors.push(`Hyperseminar #${previous.number}: YouTube video ${previous.videoId} was previously associated with this number and must remain there.`);
-    }
-  }
-  for (const previous of baseMaterials) {
-    if (!previous.endsWith("/.DS_Store") && !materials.has(previous)) {
-      errors.push(`${previous}: keep previously published material paths in href or legacyHrefs.`);
     }
   }
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -9,9 +9,8 @@ import { fileURLToPath } from "node:url";
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const manifestPath = "src/data/hyperseminars.json";
 const slides = "~/hyperseminar/02/combinatorial-geometry-presentation-2026-11-20.pdf";
-const legacySlides = "~/hyperseminar/02/initial-meeting.pdf";
 
-function checkFixture(t, { update, files = {}, baseFiles = [] } = {}) {
+function checkFixture(t, { update, files = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), "hyperseminar-content-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -19,17 +18,6 @@ function checkFixture(t, { update, files = {}, baseFiles = [] } = {}) {
     const localPath = join(root, path);
     mkdirSync(dirname(localPath), { recursive: true });
     writeFileSync(localPath, content);
-  }
-
-  const args = ["scripts/check_content.mjs"];
-  if (baseFiles.length) {
-    const git = (...command) => execFileSync("git", command, { cwd: root, stdio: "pipe" });
-    git("init", "--quiet");
-    for (const file of baseFiles) write(file, "fixture");
-    git("add", "--", ...baseFiles);
-    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "Base");
-    for (const file of baseFiles) rmSync(join(root, file));
-    args.push("--base", "HEAD");
   }
 
   mkdirSync(join(root, "scripts"));
@@ -47,7 +35,7 @@ function checkFixture(t, { update, files = {}, baseFiles = [] } = {}) {
     resources: [],
   }));
   seminars[2].resources.push(
-    { label: "Slides", href: slides, kind: "presentation", legacyHrefs: [legacySlides] },
+    { label: "Slides", href: slides, kind: "presentation" },
     { label: "Introduction", href: "~/guides/" },
     { label: "Related paper", href: "https://example.org/article" },
   );
@@ -56,21 +44,19 @@ function checkFixture(t, { update, files = {}, baseFiles = [] } = {}) {
   for (const seminar of seminars) {
     write(seminar.cover, "fixture");
     for (const resource of seminar.resources) {
-      for (const href of [resource.href, ...(resource.legacyHrefs ?? [])]) {
-        const path = href.match(/^~(\/hyperseminar\/\d+\/[^/?#]+)/)?.[1];
-        if (path) write(`public${path}`, "fixture");
-      }
+      const path = resource.href.match(/^~(\/hyperseminar\/\d+\/[^/?#]+)/)?.[1];
+      if (path) write(`public${path}`, "fixture");
     }
   }
   for (const [path, content] of Object.entries(files)) {
     if (content === null) rmSync(join(root, path));
     else write(path, content);
   }
-  return spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
+  return spawnSync(process.execPath, ["scripts/check_content.mjs"], { cwd: root, encoding: "utf8" });
 }
 
-test("dated material names and matching copies at old URLs pass validation", (t) => {
-  const result = checkFixture(t, { baseFiles: [`public${legacySlides.slice(1)}`] });
+test("dated material names and site-relative links pass validation", (t) => {
+  const result = checkFixture(t);
   assert.equal(result.status, 0, result.stderr);
 });
 
@@ -125,29 +111,19 @@ test("the founding slides are a local PDF identified by material kind", (t) => {
   assert.match(result.stderr, /include one local PDF with kind "presentation"/);
 });
 
-test("a legacy path must belong to the same seminar", (t) => {
+test("a material path must belong to the same seminar", (t) => {
   const result = checkFixture(t, {
-    update: (seminars) => { seminars[2].resources[0].legacyHrefs = ["~/hyperseminar/01/slides.pdf"]; },
+    update: (seminars) => { seminars[2].resources[0].href = slides.replace("/02/", "/01/"); },
   });
   assert.equal(result.status, 1);
   assert.match(result.stderr, /use a direct material file path within ~\/hyperseminar\/02\//);
 });
 
-test("legacy download copies must exist and match their canonical files", (t) => {
-  const legacyFile = `public${legacySlides.slice(1)}`;
-  const missing = checkFixture(t, { files: { [legacyFile]: null } });
+test("local downloads must exist and be referenced", (t) => {
+  const missing = checkFixture(t, { files: { [`public${slides.slice(1)}`]: null } });
   assert.equal(missing.status, 1);
-  assert.match(missing.stderr, /initial-meeting\.pdf: referenced file is missing/);
-  const different = checkFixture(t, { files: { [legacyFile]: "different" } });
-  assert.equal(different.status, 1);
-  assert.match(different.stderr, /initial-meeting\.pdf: legacy file must match/);
-});
-
-test("base-branch downloads must remain available at their original paths", (t) => {
-  const result = checkFixture(t, {
-    update: (seminars) => { delete seminars[2].resources[0].legacyHrefs; },
-    baseFiles: [`public${legacySlides.slice(1)}`],
-  });
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /initial-meeting\.pdf: keep previously published material paths/);
+  assert.match(missing.stderr, /referenced file is missing/);
+  const unreferenced = checkFixture(t, { files: { "public/hyperseminar/02/extra.pdf": "fixture" } });
+  assert.equal(unreferenced.status, 1);
+  assert.match(unreferenced.stderr, /extra\.pdf: file is not referenced/);
 });
