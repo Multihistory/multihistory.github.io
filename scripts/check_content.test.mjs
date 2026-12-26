@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -10,7 +10,7 @@ const repository = fileURLToPath(new URL("../", import.meta.url));
 const manifestPath = "src/data/hyperseminars.json";
 const slides = "~/hyperseminar/02/combinatorial-geometry-presentation-2026-11-20.pdf";
 
-function checkFixture(t, { update, files = {} } = {}) {
+function checkFixture(t, { update, updateBase, files = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), "hyperseminar-content-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
 
@@ -39,6 +39,17 @@ function checkFixture(t, { update, files = {} } = {}) {
     { label: "Introduction", href: "~/guides/" },
     { label: "Related paper", href: "https://example.org/article" },
   );
+  const args = ["scripts/check_content.mjs"];
+  if (updateBase) {
+    const baseSeminars = structuredClone(seminars);
+    updateBase(baseSeminars);
+    write(manifestPath, JSON.stringify(baseSeminars));
+    const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+    git("init", "--quiet");
+    git("add", "--force", "--", manifestPath);
+    const tree = git("write-tree");
+    args.push("--base", git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit-tree", tree, "-m", "Base manifest"));
+  }
   update?.(seminars);
   write(manifestPath, JSON.stringify(seminars));
   for (const seminar of seminars) {
@@ -52,7 +63,7 @@ function checkFixture(t, { update, files = {} } = {}) {
     if (content === null) rmSync(join(root, path));
     else write(path, content);
   }
-  return spawnSync(process.execPath, ["scripts/check_content.mjs"], { cwd: root, encoding: "utf8" });
+  return spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
 }
 
 test("dated material names and site-relative links pass validation", (t) => {
@@ -126,4 +137,16 @@ test("local downloads must exist and be referenced", (t) => {
   const unreferenced = checkFixture(t, { files: { "public/hyperseminar/02/extra.pdf": "fixture" } });
   assert.equal(unreferenced.status, 1);
   assert.match(unreferenced.stderr, /extra\.pdf: file is not referenced/);
+});
+
+test("the base comparison rejects removed seminar numbers and reassigned video IDs", (t) => {
+  const result = checkFixture(t, {
+    updateBase: (seminars) => {
+      [seminars[0].videoId, seminars[1].videoId] = [seminars[1].videoId, seminars[0].videoId];
+      seminars.push({ number: 3, videoId: "v0000000003" });
+    },
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Hyperseminar #3: previously published numbers must be retained/);
+  assert.match(result.stderr, /Hyperseminar #0: YouTube video v0000000001 was previously associated with this number/);
 });
