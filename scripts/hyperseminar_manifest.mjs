@@ -2,14 +2,17 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+const gitOptions = { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
 export const metadataPath = "src/data/hyperseminars.json";
 
 export function readBaseSeminars(base) {
-  const options = { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
-  const revision = execFileSync("git", ["rev-parse", "--verify", "--end-of-options", `${base}^{commit}`], options).trim();
-  const listing = execFileSync("git", ["ls-tree", "-r", "--name-only", revision, "--", metadataPath], options).trim();
-  if (listing.length === 0) return [];
-  return parseSeminars(execFileSync("git", ["show", `${revision}:${metadataPath}`], options));
+  const revision = resolveRevision(base);
+  if (listFiles(revision, metadataPath).length === 0) return [];
+  return parseSeminars(execFileSync("git", ["show", `${revision}:${metadataPath}`], gitOptions));
+}
+
+export function listBaseFiles(base, directory) {
+  return listFiles(resolveRevision(base), directory);
 }
 
 export function parseSeminars(text) {
@@ -18,4 +21,12 @@ export function parseSeminars(text) {
     throw new Error(`Invalid Hyperseminar manifest ${metadataPath}.`);
   }
   return seminars;
+}
+
+function resolveRevision(base) {
+  return execFileSync("git", ["rev-parse", "--verify", "--end-of-options", `${base}^{commit}`], gitOptions).trim();
+}
+
+function listFiles(revision, path) {
+  return execFileSync("git", ["ls-tree", "-r", "-z", "--name-only", revision, "--", path], gitOptions).split("\0").filter(Boolean);
 }
