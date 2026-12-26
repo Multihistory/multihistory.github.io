@@ -8,16 +8,19 @@ const covers = import.meta.glob<ImageMetadata>("/src/assets/hyperseminar/*/thumb
   eager: true,
   import: "default",
 });
-const seminars = seminarData.map((seminar) => ({
-  ...seminar,
-  cover: covers[`/${seminar.cover}`],
-}));
+const seminars = seminarData.map((seminar) => {
+  const cover = covers[`/${seminar.cover}`];
+  if (!cover) throw new Error(`Hyperseminar #${seminar.number} is missing its thumbnail: ${seminar.cover}`);
+  return { ...seminar, cover };
+}).sort((first, second) => first.number - second.number);
 
-export const foundingSeminar = seminars[2];
-export const foundingPresentation = foundingSeminar.resources.find(
-  (resource) => resource.href === "/hyperseminar/02/presentation.pdf",
-)!;
-export const initialSeminars = seminars.slice(0, 3);
+export const foundingSeminar = seminars.find((seminar) => seminar.number === 2);
+if (!foundingSeminar) throw new Error("Hyperseminar #2 is missing from the seminar data.");
+
+export const foundingPresentation = foundingSeminar.resources.find((resource) => resource.kind === "presentation");
+if (!foundingPresentation) throw new Error("Hyperseminar #2 is missing its presentation.");
+
+export const initialSeminars = seminars.filter((seminar) => seminar.number <= foundingSeminar.number);
 
 export const home = {
   introduction: "A collaboration of independent researchers studying hypergraph rewriting and its applications.",
