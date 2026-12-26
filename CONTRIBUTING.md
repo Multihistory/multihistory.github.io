@@ -11,12 +11,46 @@
 ## Update the site
 
 - Prefer editing `src/data/` over changing page markup.
+- Use lowercase kebab case for new material and media filenames, for example `research-notes.pdf` and `cover-image.png`. Follow established names for routes, data identifiers and framework files.
 - Follow the existing design. Keep the footer disclaimer. Do not use Wolfram branding.
-- Add a redirect for each URL you change or remove.
+- Add a redirect for each page URL you change or remove.
+
+## Add a hyperseminar
+
+- Append one record to `src/data/hyperseminars.json`. Keep the records in ascending order, starting at #0, and use the next unused integer without changing previous numbers.
+- Use the recording's title, the speaker's full name (or `null` for a session without an identified speaker), and its unique eleven-character YouTube video ID. The site formats the seminar number and speaker credit.
+- Set `date` to the date the seminar took place in `YYYY-MM-DD` format.
+- Save the thumbnail as `src/assets/hyperseminar/NN/thumbnail.jpg` or `thumbnail.png`, where `NN` is the seminar number padded to at least two digits.
+- Save local materials directly in `public/hyperseminar/NN/`. Use `<session-topic>-<material-kind>-YYYY-MM-DD.ext` with lowercase words separated by hyphens and the seminar date immediately before the extension. Add an author or version before the date when needed to distinguish similar materials.
+- Use concise labels that identify each material, for example `Presentation (PDF)`, `Whiteboard (PNG)` or `Excalidraw`. Mark the main slides with `"kind": "presentation"`. Add `download: true` when the browser should download a source file directly.
+- Reference local files with `~/hyperseminar/NN/filename.ext`. Use `~/path` for other pages on this site and absolute HTTP(S) URLs for external resources.
+- When renaming a download, update site links in the same change. Update links in replay descriptions after the new URLs are live.
+- List the most important materials first. The homepage shows all links when there are up to three. For longer lists it shows the first two and a More link. An empty `resources` array is valid.
+
+For example, the record for a new seminar #6 could be
+
+```json
+{
+  "number": 6,
+  "title": "Session title",
+  "date": "2026-12-18",
+  "speaker": "Speaker name",
+  "videoId": "<YouTube video ID>",
+  "cover": "src/assets/hyperseminar/06/thumbnail.png",
+  "resources": [
+    { "label": "Presentation (PDF)", "kind": "presentation", "href": "~/hyperseminar/06/session-title-presentation-2026-12-18.pdf" },
+    { "label": "Excalidraw", "href": "~/hyperseminar/06/session-title-whiteboard-2026-12-18.excalidraw", "download": true }
+  ]
+}
+```
+
+Replace the example metadata with the actual recording details and include all referenced local files.
+Review the recording title, speaker credit, external links and publication permission.
 
 ## Open a pull request
 
 - Use Conventional Commits for commit messages and pull request titles.
+- Write short, self-contained summary bullets. Add context when the purpose is unclear.
 - Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 
 ## Before publication

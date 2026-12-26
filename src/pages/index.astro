@@ -3,7 +3,7 @@ import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
 import SeminarMaterials from "../components/SeminarMaterials.astro";
 import { site, href } from "../data/site";
-import { home } from "../data/home";
+import { foundingPresentation, foundingSeminar, home } from "../data/home";
 import { researchAreas } from "../data/research";
 import { link, person, photo } from "../lib/multihistory";
 
@@ -15,6 +15,7 @@ const pageSections = [
 ];
 const purposeDescription = home.purpose.map((part) => part.text).join("");
 const featuredPeople = home.people.map(person).filter((member) => member !== undefined);
+const foundingArchive = `/hyperseminar/#seminar-${foundingSeminar.number}`;
 ---
 <Layout description={`${home.introduction} ${purposeDescription}`}>
   <nav class="page-navigation" slot="page-navigation" aria-label="On this page">
@@ -35,7 +36,11 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
         <p class="hero-note">
           {home.purpose.map((part) => part.href ? <a href={href(part.href)}>{part.text}</a> : part.text)}
         </p>
-        <p class="hero-meeting"><a class="home-link" href={href("/hyperseminar/#founding-meeting")}>Founding meeting and slides <span aria-hidden="true">→</span></a></p>
+        <p class="hero-meeting">
+          Kick-start meeting: <a class="home-link" href={`https://www.youtube.com/watch?v=${foundingSeminar.videoId}`}>YouTube</a>
+          <span aria-hidden="true">{"\u00a0· "}</span><a class="home-link" href={link(foundingPresentation.href)}>PDF slides</a>
+          <span aria-hidden="true">{"\u00a0· "}</span><a class="home-link" href={href(foundingArchive)}>All materials</a>
+        </p>
       </div>
     </section>
 
@@ -56,13 +61,16 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
                 <span class="play" aria-hidden="true"></span>
               </div>
               <div class="video-info">
-                <p>{seminar.label}</p>
+                <p>Hyperseminar #{seminar.number}{seminar.speaker && ` · ${seminar.speaker}`}</p>
                 <h3>{seminar.title}</h3>
               </div>
             </a>
             {seminar.resources.length > 0 && (
               <div class="video-links" role="group" aria-label={`Resources for Hyperseminar #${seminar.number}`}>
-                <SeminarMaterials resources={seminar.resources} />
+                <SeminarMaterials resources={seminar.resources.length > 3 ? [
+                  ...seminar.resources.slice(0, 2),
+                  { label: "More →", href: `~/hyperseminar/#seminar-${seminar.number}`, ariaLabel: `More materials for Hyperseminar #${seminar.number}` },
+                ] : seminar.resources} />
               </div>
             )}
           </li>
@@ -237,7 +245,8 @@ const featuredPeople = home.people.map(person).filter((member) => member !== und
   .hero p { color: var(--ink); font-size: clamp(1.06rem, 1.64vw, 1.32rem); line-height: 1.4; margin: 0; }
   .hero .hero-note { color: var(--muted); margin-top: .6rem; font-size: 1rem; }
   .hero-note a { color: var(--home-green); white-space: nowrap; }
-  .hero .hero-meeting { margin-top: .85rem; }
+  .hero .hero-meeting { color: var(--muted); font-size: .94rem; margin-top: .85rem; }
+  .hero-meeting a { white-space: nowrap; }
   .home-link { color: var(--home-green); font-size: .94rem; text-decoration: none; font-weight: 650; }
   .home-link:hover { color: var(--home-green); text-decoration: underline; }
   .hero-art {
