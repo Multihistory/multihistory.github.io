@@ -67,7 +67,7 @@ const foundingArchive = `/hyperseminar/#seminar-${foundingSeminar.number}`;
             </a>
             {seminar.resources.length > 0 && (
               <div class="video-links" role="group" aria-label={`Resources for Hyperseminar #${seminar.number}`}>
-                <SeminarMaterials resources={seminar.resources.length > 3 ? [
+                <SeminarMaterials resources={seminar.resources.length > 2 ? [
                   ...seminar.resources.slice(0, 2),
                   { label: "More →", href: `~/hyperseminar/#seminar-${seminar.number}`, ariaLabel: `More materials for Hyperseminar #${seminar.number}` },
                 ] : seminar.resources} />
