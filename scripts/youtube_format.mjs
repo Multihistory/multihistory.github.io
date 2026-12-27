@@ -50,7 +50,9 @@ export function checkYouTubeDescription(description, seminar) {
         continue;
       }
       if (/^(?:#{1,6}\s+|Hyperseminar #\d+:)/.test(line)) continue;
-      if (/^-\s+.+?\s+—\s+https?:\/\//i.test(line) || /^(?:-\s+)?https?:\/\/\S+$/i.test(line)) {
+      const bulletedLink = /^(?:[-*+]|\d+[.)])\s+.*https?:\/\/\S+/i.test(line);
+      const standaloneLink = /^(?:.+?(?::\s*|\s+[-–—]\s+))?https?:\/\/\S+$/i.test(line);
+      if (bulletedLink || standaloneLink) {
         errors.push("Use 'Resources:' before standalone resource links.");
         continue;
       }

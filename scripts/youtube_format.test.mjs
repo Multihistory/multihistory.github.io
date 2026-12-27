@@ -93,6 +93,25 @@ test("descriptions reject missing abstracts, incomplete headings and placeholder
   }
 });
 
+test("description abstracts cannot be replaced by standalone resource links", () => {
+  const url = "https://arxiv.org/abs/1234.56789";
+  for (const link of [
+    `- Paper: ${url}`,
+    `- Paper - ${url}`,
+    `* Paper ${url}`,
+    `Paper: ${url}`,
+  ]) {
+    assert.deepEqual(checkYouTubeDescription(link), [
+      "Use 'Resources:' before standalone resource links.",
+      "The YouTube description must contain a nonempty abstract.",
+    ]);
+    assert.deepEqual(checkYouTubeDescription(`We study finite geometry.\n${link}`), [
+      "Use 'Resources:' before standalone resource links.",
+    ]);
+  }
+  assert.deepEqual(checkYouTubeDescription(`We extend results from ${url} to finite graphs.`), []);
+});
+
 test("description character limit counts Unicode characters", () => {
   const description = "We study geometry. ";
   const text = description + "🧮".repeat(5000 - [...description].length);
