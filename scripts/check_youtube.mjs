@@ -1,12 +1,11 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber } from "./youtube_format.mjs";
+import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber, youtubeChannelId } from "./youtube_format.mjs";
 import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const channelId = "UCDVqBhecL0UYEGo9-FT8YmA";
-const youtubeFields = ["number", "videoId", "title", "speaker", "youtubeTopic"];
+const youtubeFields = ["number", "videoId", "title", "speaker", "youtubeTopic", "youtubeDescription"];
 
 async function main(args) {
   if (args.length > 0 && (args.length !== 2 || args[0] !== "--base")) {
@@ -36,7 +35,7 @@ async function main(args) {
     return;
   }
 
-  const errors = await checkPublishedSeminars(candidates, apiKey);
+  const errors = await checkPublishedSeminars(candidates, apiKey, fetch, { allowManagedChanges: args.length > 0 });
   if (errors.length > 0) {
     console.error("YouTube verification failed.");
     for (const error of errors) console.error(`- ${error.replaceAll(apiKey, "[redacted]")}`);
@@ -55,7 +54,7 @@ export function selectSeminars(seminars, baseSeminars = []) {
   });
 }
 
-export async function checkPublishedSeminars(seminars, apiKey, request = fetch) {
+export async function checkPublishedSeminars(seminars, apiKey, request = fetch, { allowManagedChanges = false } = {}) {
   const errors = [];
   for (let offset = 0; offset < seminars.length; offset += 50) {
     const batch = seminars.slice(offset, offset + 50);
@@ -97,9 +96,13 @@ export async function checkPublishedSeminars(seminars, apiKey, request = fetch) 
         errors.push(`${context}: YouTube did not return complete recording metadata.`);
         continue;
       }
-      if (snippet.channelId !== channelId) errors.push(`${context}: recording is not on the Multihistory Science YouTube channel.`);
+      if (snippet.channelId !== youtubeChannelId) errors.push(`${context}: recording is not on the Multihistory Science YouTube channel.`);
+      if (allowManagedChanges && Object.hasOwn(seminar, "youtubeDescription")) continue;
       for (const error of checkYouTubeTitle(seminar, snippet.title)) errors.push(`${context}: ${error}`);
       for (const error of checkYouTubeDescription(snippet.description, seminar)) errors.push(`${context}: ${error}`);
+      if (Object.hasOwn(seminar, "youtubeDescription") && snippet.description !== seminar.youtubeDescription) {
+        errors.push(`${context}: the published description differs from youtubeDescription.`);
+      }
     }
   }
   return errors;

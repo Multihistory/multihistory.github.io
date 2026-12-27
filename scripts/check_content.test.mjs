@@ -71,6 +71,27 @@ test("dated material names and site-relative links pass validation", (t) => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("validates the committed YouTube description for opted-in recordings", (t) => {
+  function addRecord(seminars, description) {
+    for (const number of [3, 4, 5]) {
+      seminars.push({
+        ...seminars[1],
+        number,
+        videoId: `v000000000${number}`,
+        cover: `src/assets/hyperseminar/0${number}/thumbnail.png`,
+      });
+    }
+    seminars[5].youtubeDescription = description;
+  }
+
+  const valid = checkFixture(t, { update: (seminars) => addRecord(seminars, "We study finite geometry.") });
+  assert.equal(valid.status, 0, valid.stderr);
+
+  const invalid = checkFixture(t, { update: (seminars) => addRecord(seminars, "Abstract:") });
+  assert.equal(invalid.status, 1);
+  assert.match(invalid.stderr, /Hyperseminar #5: The YouTube description must contain a nonempty abstract/);
+});
+
 test("titles use a spaced en dash for subtitles and keep hyphens within words", (t) => {
   const valid = checkFixture(t, {
     update: (seminars) => { seminars[2].title = "Graph-based rewriting? – Preliminary discussion"; },

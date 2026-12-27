@@ -1,4 +1,5 @@
 export const firstStandardSeminarNumber = 5;
+export const youtubeChannelId = "UCDVqBhecL0UYEGo9-FT8YmA";
 
 export function expectedYouTubeTitle(seminar) {
   const topic = seminar.youtubeTopic ?? seminar.title;
@@ -64,6 +65,13 @@ export function checkYouTubeDescription(description, seminar) {
   if (hasPlaceholder(description) || abstract.some(hasPlaceholder)) errors.push("The YouTube description contains placeholders.");
   if (resources !== undefined) checkResources(resources, errors);
   return errors;
+}
+
+export function checkManagedYouTubeDescription(seminar) {
+  if (seminar.number < firstStandardSeminarNumber) {
+    return [`YouTube metadata synchronization starts at Hyperseminar #${firstStandardSeminarNumber}.`];
+  }
+  return checkYouTubeDescription(seminar.youtubeDescription, seminar);
 }
 
 function isTrimmedLine(value) {

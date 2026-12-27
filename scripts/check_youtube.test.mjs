@@ -26,6 +26,7 @@ test("selects new or changed metadata from #5 onward", () => {
   assert.deepEqual(selectSeminars([{ ...legacy, title: "Changed title" }, current], [legacy, current]), []);
   for (const change of [
     { title: "Revised title" }, { speaker: null }, { videoId: "abcdefghijk" }, { youtubeTopic: "Short topic" },
+    { youtubeDescription: "The revised abstract." },
   ]) {
     const changed = { ...current, ...change };
     assert.deepEqual(selectSeminars([legacy, changed], [legacy, current]), [changed]);
@@ -75,4 +76,23 @@ test("reports API errors and timeouts without exposing response bodies or transp
   const timedOut = await checkPublishedSeminars(records, "mock-key", async () => { throw new DOMException("mock-key", "TimeoutError"); });
   assert.ok(timedOut[0].includes("timed out"));
   assert.ok([...denied, ...malformed, ...unavailable, ...timedOut].every((error) => !error.includes("mock-key")));
+});
+
+test("PR checks allow pending managed edits but still verify channels and unmanaged titles", async () => {
+  const managed = { ...seminar(6), youtubeDescription: "The revised abstract." };
+  const unmanaged = seminar(7);
+  const first = video(managed);
+  const second = video(unmanaged);
+  second.snippet.title = "Old title";
+  const request = async () => Response.json({ items: [first, second] });
+  const strict = await checkPublishedSeminars([managed], "mock-key", request);
+  assert.ok(strict.some((error) => error.includes("youtubeDescription")));
+  first.snippet.title = "Old title";
+  const options = { allowManagedChanges: true };
+  const errors = await checkPublishedSeminars([managed, unmanaged], "mock-key", request, options);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /#7.*title/);
+  first.snippet.channelId = "different-channel";
+  const wrongChannel = await checkPublishedSeminars([managed], "mock-key", request, options);
+  assert.match(wrongChannel[0], /#6.*channel/);
 });

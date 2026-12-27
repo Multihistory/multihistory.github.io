@@ -71,18 +71,32 @@ Resources:
 
 Replace the example text and link with the actual abstract and resources.
 Omit the resources section when there are no links.
-Keep the description within 5,000 characters, with unique resource URLs and no angle brackets.
+Keep the description within [5,000 characters](https://developers.google.com/youtube/data/reference/rest/v3/videos#snippet.description), with unique resource URLs and no angle brackets.
 Keep the title, time and speaker (when identified) in the session's local `Description.md` planning record.
 Review the abstract's mathematical claims, wording, attribution and links before publication.
 
+#### Manage a recording from the website
+
+Starting with #5, add `youtubeDescription` to a recording in `src/data/hyperseminars.json` to manage **both** its YouTube title and description.
+No recordings are enrolled initially.
+Use one public JSON string with `\n` for line breaks and include the complete approved description.
+Write resource links explicitly, since the script does not copy them from `resources`.
+The title follows the format above, using `youtubeTopic` when present.
+
+After each deployment of the current `main`, the sync checks that every enrolled recording is public or unlisted on the Multihistory Science channel.
+A missing, private or wrong-channel video stops the sync before any writes.
+The sync overwrites differences in both fields, including direct edits on YouTube.
+It carries over the category, tags and existing language settings.
+If the audio language was unset, [YouTube defaults it to `en-US` on update](https://developers.google.com/youtube/data/reference/rest/v3/videos/update).
+Remove `youtubeDescription` to stop future updates and leave the published text in place.
+
 #### Check YouTube metadata in CI
 
-Pull requests validate the actual published YouTube title, description and channel for new or changed recording metadata, starting with seminar #5 as the first recording to adopt the standard.
-The initial rollout checks seminar #5 against its published YouTube metadata.
-The title is compared with the title generated from the manifest, and the description is checked for an abstract and correctly formatted resource links.
-Earlier recordings are exempt from these new metadata checks.
-Changes to material files or other site content without recording metadata changes do not make a YouTube API request.
-An unavailable recording, metadata mismatch or missing credential fails the live check when there is a recording to validate.
+Pull requests validate the proposed title and description format for enrolled recordings.
+For new or changed recording metadata from #5 onward, the live check verifies that the video is accessible on the Multihistory Science channel.
+For unenrolled recordings, it also checks the published title against the generated title and validates the published description format.
+An enrolled recording may still show the previous text until deployment.
+Changes to materials alone need no live check.
 
 To configure the live check, a repository maintainer must enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) in a Google Cloud project, create an API key in [Credentials](https://console.cloud.google.com/apis/credentials) and restrict the key to the YouTube Data API v3.
 Store the key as the Actions repository secret `YOUTUBE_API_KEY` under Settings → Secrets and variables → Actions.
@@ -90,8 +104,29 @@ The [YouTube API authorization guide](https://developers.google.com/youtube/data
 Keep the key outside the repository.
 GitHub withholds repository secrets from fork pull requests, so a maintainer must use a branch in this repository to run the live check for a fork contribution with new recording metadata.
 
-With `YOUTUBE_API_KEY` supplied in the local environment, run `npm run check:youtube` to check all recordings from #5 onward.
-Run `npm run check:youtube -- --base origin/main` to check only additions and recording metadata changes relative to the main branch.
+With `YOUTUBE_API_KEY` in your local environment, use these read-only commands.
+
+- `npm run check:youtube -- --base origin/main` runs the live pull request check.
+- `npm run sync:youtube` previews which fields would change on all enrolled recordings.
+- `npm run check:youtube` verifies all published recordings from #5 onward, including the exact descriptions of enrolled recordings.
+
+#### Enable updates after deployment
+
+Before enrolling the first recording, create a Google OAuth client in the project with the YouTube Data API enabled.
+Have the channel owner select Multihistory Science and grant [offline access](https://developers.google.com/identity/protocols/oauth2/web-server#offline) with the [video update scope](https://developers.google.com/youtube/data/reference/rest/v3/videos/update#authorization-scopes) `https://www.googleapis.com/auth/youtube.force-ssl`.
+Exchange the authorisation code for a refresh token.
+
+Create the GitHub Actions environment `youtube-production` and restrict deployments to the `main` branch.
+Store `YOUTUBE_OAUTH_CLIENT_ID`, `YOUTUBE_OAUTH_CLIENT_SECRET` and `YOUTUBE_OAUTH_REFRESH_TOKEN` only as secrets of that environment.
+Pull requests use only the read key.
+If the environment requires approval, a pending review also delays subsequent Pages deployments because they share the same workflow concurrency group.
+
+Preview the first recording and review its full text in a pull request.
+After GitHub Pages deploys, the `youtube` job runs `npm run sync:youtube -- --apply` if the revision is still current.
+With no enrolled recordings, the script needs no credentials.
+If an update fails, the site stays live and some videos may already have changed.
+Fix the cause, then run **Deploy website** on the latest `main` and verify with `npm run check:youtube`.
+The retry skips videos that already match.
 
 ## Open a pull request
 
@@ -102,7 +137,7 @@ Run `npm run check:youtube -- --base origin/main` to check only additions and re
 ## Before publication
 
 - Run `npm ci`, `npm run check:content`, `npm test`, `npm run build` and `npm run check:rendered`. Fix any errors before publishing.
-- For newly added or changed recording metadata from #5 onward, run the YouTube metadata check.
+- For new or changed recording metadata from #5 onward, run `npm run check:youtube -- --base origin/main` and preview enrolled recordings with `npm run sync:youtube`.
 - Inspect every changed page at 1280px and 390px in both light and dark modes. At 390px, confirm that the page fits without horizontal scrolling.
 
 ## Mathematical writing

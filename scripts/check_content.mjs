@@ -1,7 +1,7 @@
 import { lstatSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkYouTubeTitle, firstStandardSeminarNumber } from "./youtube_format.mjs";
+import { checkManagedYouTubeDescription, checkYouTubeTitle, firstStandardSeminarNumber } from "./youtube_format.mjs";
 import { metadataPath, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -37,7 +37,7 @@ function main() {
       errors.push(`${context}: expected a record.`);
       continue;
     }
-    checkFields(seminar, ["number", "date", "title", "speaker", "videoId", "cover", "resources", "youtubeTopic"], context);
+    checkFields(seminar, ["number", "date", "title", "speaker", "videoId", "cover", "resources", "youtubeTopic", "youtubeDescription"], context);
     if (seminar.number !== number) errors.push(`${context}: expected number ${number}, found ${JSON.stringify(seminar.number)}.`);
     if (!isDate(seminar.date)) {
       errors.push(`${context}: date must be a calendar date in YYYY-MM-DD format.`);
@@ -51,6 +51,9 @@ function main() {
     if ("youtubeTopic" in seminar && !isText(seminar.youtubeTopic)) errors.push(`${context}: youtubeTopic must be a nonempty string when present.`);
     if (number >= firstStandardSeminarNumber) {
       for (const error of checkYouTubeTitle(seminar)) errors.push(`${context}: ${error}`);
+    }
+    if (Object.hasOwn(seminar, "youtubeDescription")) {
+      for (const error of checkManagedYouTubeDescription(seminar)) errors.push(`${context}: ${error}`);
     }
     if (typeof seminar.videoId !== "string" || !/^[A-Za-z0-9_-]{11}$/.test(seminar.videoId)) {
       errors.push(`${context}: videoId must be an 11-character YouTube video ID.`);
