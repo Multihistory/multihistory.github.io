@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { metadataPath, parseSeminars } from "./hyperseminar_manifest.mjs";
@@ -8,12 +9,24 @@ const root = new URL("../", import.meta.url);
 
 async function main(args) {
   try {
-    if (args.length > 1 || (args.length === 1 && args[0] !== "--apply")) {
-      throw new Error("Usage: npm run sync:youtube -- [--apply]");
+    const [option, mainSha] = args;
+    const apply = args.length === 2 && option === "--apply" && /^[0-9a-f]{40}$/.test(mainSha);
+    if (args.length > 0 && !apply) {
+      throw new Error("Usage: npm run sync:youtube -- [--apply <main-sha>]");
     }
-    const apply = args[0] === "--apply";
+    if (apply && readMainTip() !== mainSha) {
+      console.log("Skipping YouTube synchronization for an older revision of main.");
+      return;
+    }
     const seminars = parseSeminars(readFileSync(new URL(metadataPath, root), "utf8"));
-    const changes = await syncYouTubeMetadata(seminars, { apply });
+    const changes = await syncYouTubeMetadata(seminars, {
+      apply,
+      beforeUpdate: () => {
+        if (readMainTip() !== mainSha) {
+          throw new Error("main advanced during YouTube synchronization. Remaining updates were skipped.");
+        }
+      },
+    });
     for (const { number, fields } of changes) {
       console.log(`Hyperseminar #${number}: ${apply ? "updated" : "would update"} ${fields.join(" and ")}.`);
     }
@@ -24,7 +37,7 @@ async function main(args) {
   }
 }
 
-export async function syncYouTubeMetadata(seminars, { apply = false, env = process.env, request = fetch } = {}) {
+export async function syncYouTubeMetadata(seminars, { apply = false, beforeUpdate = () => {}, env = process.env, request = fetch } = {}) {
   const managed = seminars.filter((seminar) => Object.hasOwn(seminar, "youtubeDescription"));
   if (managed.length === 0) return [];
   const videoIds = new Set(seminars.map((seminar) => seminar.videoId));
@@ -79,6 +92,7 @@ export async function syncYouTubeMetadata(seminars, { apply = false, env = proce
 
   if (apply) {
     for (const { number, id, snippet } of changes) {
+      beforeUpdate();
       const response = await requestJson(request, `${videosEndpoint}?part=snippet`, {
         method: "PUT",
         headers: { ...headers, "Content-Type": "application/json" },
@@ -91,6 +105,20 @@ export async function syncYouTubeMetadata(seminars, { apply = false, env = proce
     }
   }
   return changes.map(({ number, fields }) => ({ number, fields }));
+}
+
+function readMainTip() {
+  try {
+    const ref = execFileSync("git", ["ls-remote", "--exit-code", "origin", "refs/heads/main"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 15000,
+    });
+    return ref.split("\t")[0];
+  } catch {
+    throw new Error("Could not verify the current revision of main on origin.");
+  }
 }
 
 async function getAccessToken(env, request) {

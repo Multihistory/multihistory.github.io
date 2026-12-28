@@ -113,6 +113,10 @@ With `YOUTUBE_API_KEY` in your local environment, use these read-only commands.
 #### Enable updates after deployment
 
 Before enrolling the first recording, create a Google OAuth client in the project with the YouTube Data API enabled.
+For an External app, [publish the app](https://support.google.com/cloud/answer/15549945?hl=en) to set its status to **In production** before channel authorisation.
+In **Testing**, [refresh tokens for the YouTube scope expire after seven days](https://developers.google.com/identity/protocols/oauth2#expiration).
+If you obtained a token during testing, authorise again after publication and replace it with a fresh token.
+
 Have the channel owner select Multihistory Science and grant [offline access](https://developers.google.com/identity/protocols/oauth2/web-server#offline) with the [video update scope](https://developers.google.com/youtube/data/reference/rest/v3/videos/update#authorization-scopes) `https://www.googleapis.com/auth/youtube.force-ssl`.
 Exchange the authorisation code for a refresh token.
 
@@ -122,7 +126,10 @@ Pull requests use only the read key.
 If the environment requires approval, a pending review also delays subsequent Pages deployments because they share the same workflow concurrency group.
 
 Preview the first recording and review its full text in a pull request.
-After GitHub Pages deploys, the `youtube` job runs `npm run sync:youtube -- --apply` if the revision is still current.
+After GitHub Pages deploys, the `youtube` job runs `npm run sync:youtube -- --apply "$GITHUB_SHA"`.
+The script checks that the deployed commit is still the tip of `main` before contacting Google and before each video update.
+If it detects a newer commit, it skips the remaining updates.
+Completed updates stay in place until the next deployment reconciles the enrolled recordings.
 With no enrolled recordings, the script needs no credentials.
 If an update fails, the site stays live and some videos may already have changed.
 Fix the cause, then run **Deploy website** on the latest `main` and verify with `npm run check:youtube`.

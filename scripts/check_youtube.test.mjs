@@ -96,3 +96,14 @@ test("PR checks allow pending managed edits but still verify channels and unmana
   const wrongChannel = await checkPublishedSeminars([managed], "mock-key", request, options);
   assert.match(wrongChannel[0], /#6.*channel/);
 });
+
+test("opting out alone needs no live check, even for an unavailable recording", () => {
+  const unmanaged = seminar(6);
+  const managed = { ...unmanaged, youtubeDescription: "The original abstract." };
+  const revised = { ...managed, youtubeDescription: "The revised abstract." };
+  const renamed = { ...unmanaged, title: "Another mathematical question" };
+  assert.deepEqual(selectSeminars([unmanaged], [managed]), []);
+  assert.deepEqual(selectSeminars([renamed], [managed]), [renamed]);
+  assert.deepEqual(selectSeminars([managed], [unmanaged]), [managed]);
+  assert.deepEqual(selectSeminars([revised], [managed]), [revised]);
+});

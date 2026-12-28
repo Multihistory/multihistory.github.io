@@ -5,7 +5,7 @@ import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber,
 import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
-const youtubeFields = ["number", "videoId", "title", "speaker", "youtubeTopic", "youtubeDescription"];
+const youtubeFields = ["number", "videoId", "title", "speaker", "youtubeTopic"];
 
 async function main(args) {
   if (args.length > 0 && (args.length !== 2 || args[0] !== "--base")) {
@@ -50,7 +50,8 @@ export function selectSeminars(seminars, baseSeminars = []) {
   return seminars.filter((seminar) => {
     if (seminar.number < firstStandardSeminarNumber) return false;
     const previous = previousByNumber.get(seminar.number);
-    return !previous || youtubeFields.some((field) => seminar[field] !== previous[field]);
+    return !previous || youtubeFields.some((field) => seminar[field] !== previous[field])
+      || (Object.hasOwn(seminar, "youtubeDescription") && seminar.youtubeDescription !== previous.youtubeDescription);
   });
 }
 

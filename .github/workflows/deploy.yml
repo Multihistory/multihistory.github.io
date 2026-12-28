@@ -51,14 +51,7 @@ jobs:
         with:
           node-version: "^22.23.4"
       - name: Synchronize managed YouTube titles and descriptions
-        shell: bash
-        run: |
-          main_tip=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
-          if [ "$main_tip" != "$GITHUB_SHA" ]; then
-            echo "Skipping YouTube synchronization for an older revision of main."
-            exit 0
-          fi
-          npm run sync:youtube -- --apply
+        run: npm run sync:youtube -- --apply "$GITHUB_SHA"
         env:
           YOUTUBE_OAUTH_CLIENT_ID: ${{ secrets.YOUTUBE_OAUTH_CLIENT_ID }}
           YOUTUBE_OAUTH_CLIENT_SECRET: ${{ secrets.YOUTUBE_OAUTH_CLIENT_SECRET }}

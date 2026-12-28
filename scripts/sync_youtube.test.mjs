@@ -107,3 +107,22 @@ test("a successful HTTP response must confirm the new metadata", async () => {
   const request = responses(token, { items: [published] }, published);
   await assert.rejects(syncYouTubeMetadata([seminar], { apply: true, env, request }), /#6.*confirm/);
 });
+
+test("a newer main after the first update prevents the second write", async () => {
+  const next = { ...seminar, number: 7, videoId: "12345678901" };
+  const items = [published, { ...published, id: next.videoId }];
+  const updated = { ...published, snippet: { ...published.snippet, description: seminar.youtubeDescription } };
+  const request = responses(token, { items }, updated);
+  const checks = [];
+  function beforeUpdate() {
+    checks.push(request.mock.callCount());
+    if (checks.length === 2) throw new Error("main advanced");
+  }
+
+  const options = { apply: true, env, request, beforeUpdate };
+  await assert.rejects(syncYouTubeMetadata([seminar, next], options), /main advanced/);
+  assert.deepEqual(checks, [2, 3]);
+  const calls = request.mock.calls.map((call) => call.arguments[1]);
+  assert.deepEqual(calls.map((options) => options.method ?? "GET"), ["POST", "GET", "PUT"]);
+  assert.equal(JSON.parse(calls[2].body).id, seminar.videoId);
+});
