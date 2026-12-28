@@ -50,13 +50,11 @@ export function checkYouTubeDescription(description, seminar) {
         continue;
       }
       if (/^(?:#{1,6}\s+|Hyperseminar #\d+:)/.test(line)) continue;
-      const bulletedLink = /^(?:[-*+]|\d+[.)])\s+.*https?:\/\/\S+$/i.test(line);
-      const standaloneLink = /^(?:.+?(?::\s*|\s+[-–—]\s+))?https?:\/\/\S+$/i.test(line);
-      if (bulletedLink || standaloneLink) {
+      const paragraph = line.replace(/^(?:\*\*)?Abstract:(?:\*\*)?\s*/i, "");
+      if (isStandaloneResourceLink(paragraph)) {
         errors.push("Use 'Resources:' before standalone resource links.");
         continue;
       }
-      const paragraph = line.replace(/^(?:\*\*)?Abstract:(?:\*\*)?\s*/i, "");
       if (paragraph) abstract.push(paragraph);
     }
   }
@@ -66,6 +64,20 @@ export function checkYouTubeDescription(description, seminar) {
   if (hasPlaceholder(description) || abstract.some(hasPlaceholder)) errors.push("The YouTube description contains placeholders.");
   if (resources !== undefined) checkResources(resources, errors);
   return errors;
+}
+
+function isStandaloneResourceLink(line) {
+  const match = line.match(/^(?:(?<bullet>[-*+]|\d+[.)])\s+)?(?<prefix>.*?)https?:\/\/\S+$/i);
+  if (!match) return false;
+  const { bullet, prefix } = match.groups;
+  const text = prefix.trimEnd();
+  if (!text || (bullet && /\s—$/u.test(text))) return true;
+
+  const separatedLabel = text.match(/^(.*?)\s*(?::|\s[-–—])$/u)?.[1];
+  if (!bullet && separatedLabel === undefined) return false;
+  const label = separatedLabel ?? text;
+  return /^\[[^\[\]]+\]$/u.test(label)
+    || /^(?:(?:research|reference|project|source|lecture|seminar|related)\s+)?(?:papers?|preprints?|articles?|code|slides|notes|materials?|whiteboard|presentation|repository|download|recording|video|dataset|data|documentation|doi|links?|resources?|arxiv)$/iu.test(label);
 }
 
 function isTrimmedLine(value) {

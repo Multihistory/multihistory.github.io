@@ -100,6 +100,9 @@ test("description abstracts cannot be replaced by standalone resource links", ()
     `- Paper - ${url}`,
     `* Paper ${url}`,
     `Paper: ${url}`,
+    `- Research paper: ${url}`,
+    `- [A maintained repository] - ${url}`,
+    `- A longer resource label for the whole session — ${url}`,
   ]) {
     assert.deepEqual(checkYouTubeDescription(link), [
       "Use 'Resources:' before standalone resource links.",
@@ -109,8 +112,15 @@ test("description abstracts cannot be replaced by standalone resource links", ()
       "Use 'Resources:' before standalone resource links.",
     ]);
   }
+  assert.deepEqual(checkYouTubeDescription(`Abstract: - Paper: ${url}`), [
+    "Use 'Resources:' before standalone resource links.",
+    "The YouTube description must contain a nonempty abstract.",
+  ]);
   assert.deepEqual(checkYouTubeDescription(`We extend results from ${url} to finite graphs.`), []);
   assert.deepEqual(checkYouTubeDescription(`- We extend results from ${url} to finite graphs.`), []);
+  assert.deepEqual(checkYouTubeDescription(`- We extend the results presented in ${url}`), []);
+  assert.deepEqual(checkYouTubeDescription(`We extend the construction described here: ${url}`), []);
+  assert.deepEqual(checkYouTubeDescription(`We generalize: ${url}`), []);
 });
 
 test("description character limit counts Unicode characters", () => {
