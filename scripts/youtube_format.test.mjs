@@ -110,6 +110,7 @@ test("description abstracts cannot be replaced by standalone resource links", ()
     ]);
   }
   assert.deepEqual(checkYouTubeDescription(`We extend results from ${url} to finite graphs.`), []);
+  assert.deepEqual(checkYouTubeDescription(`- We extend results from ${url} to finite graphs.`), []);
 });
 
 test("description character limit counts Unicode characters", () => {
