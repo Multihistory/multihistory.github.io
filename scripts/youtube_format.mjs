@@ -66,20 +66,6 @@ export function checkYouTubeDescription(description, seminar) {
   return errors;
 }
 
-function isStandaloneResourceLink(line) {
-  const match = line.match(/^(?:(?<bullet>[-*+]|\d+[.)])\s+)?(?<prefix>.*?)https?:\/\/\S+$/i);
-  if (!match) return false;
-  const { bullet, prefix } = match.groups;
-  const text = prefix.trimEnd();
-  if (!text || (bullet && /\s—$/u.test(text))) return true;
-
-  const separatedLabel = text.match(/^(.*?)\s*(?::|\s[-–—])$/u)?.[1];
-  if (!bullet && separatedLabel === undefined) return false;
-  const label = separatedLabel ?? text;
-  return /^\[[^\[\]]+\]$/u.test(label)
-    || /^(?:(?:research|reference|project|source|lecture|seminar|related)\s+)?(?:papers?|preprints?|articles?|code|slides|notes|materials?|whiteboard|presentation|repository|download|recording|video|dataset|data|documentation|doi|links?|resources?|arxiv)$/iu.test(label);
-}
-
 function isTrimmedLine(value) {
   return typeof value === "string" && value.length > 0 && value === value.trim() && !/[\r\n]/.test(value);
 }
@@ -134,4 +120,22 @@ function resourceUrl(href) {
   } catch {
     return null;
   }
+}
+
+function isStandaloneResourceLink(line) {
+  const match = line.match(/^(?:(?<bullet>[-*+]|\d+[.)])\s+)?(?<prefix>.*?)https?:\/\/\S+$/i);
+  if (!match) return false;
+  const { bullet, prefix } = match.groups;
+  const text = prefix.trimEnd();
+  if (!text) return true;
+
+  const separatedLabel = text.match(/^(.*?)\s*(?::|\s[-–—])$/u)?.[1];
+  if (bullet && separatedLabel !== undefined) return true;
+  if (!bullet && separatedLabel === undefined) return false;
+
+  const label = separatedLabel ?? text;
+  const name = label.replace(/\s+\([^()]+\)$/u, "");
+  const resourceName = /^(?:papers?|preprints?|articles?|code|slides|notes|materials?|whiteboard|presentation|repository|download|recording|video|dataset|data|documentation|doi|links?|resources?|arxiv)$/iu;
+  return /^\[[^\[\]]+\]$/u.test(label)
+    || resourceName.test(name.replace(/^(?:research|reference|project|source|lecture|seminar|related)\s+/iu, ""));
 }

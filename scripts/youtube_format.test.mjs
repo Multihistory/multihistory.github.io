@@ -101,8 +101,11 @@ test("description abstracts cannot be replaced by standalone resource links", ()
     `* Paper ${url}`,
     `Paper: ${url}`,
     `- Research paper: ${url}`,
+    `- Presentation (PDF): ${url}`,
+    `Presentation (PDF): ${url}`,
     `- [A maintained repository] - ${url}`,
     `- A longer resource label for the whole session — ${url}`,
+    `- A longer resource label for the whole session - ${url}`,
   ]) {
     assert.deepEqual(checkYouTubeDescription(link), [
       "Use 'Resources:' before standalone resource links.",
