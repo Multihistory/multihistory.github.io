@@ -58,7 +58,13 @@ If the full title exceeds YouTube's 100-character limit, add `youtubeTopic` to t
 
 Use the speaker's agreed abstract as one or more plain-text paragraphs in the YouTube description.
 An introductory `Speaker:`, `Time:` or `Abstract:` field is optional.
-Include additional links in an optional final `Resources:` section.
+Links may appear in prose or bullets.
+Use `Resources:` on its own line to start an optional final section of labeled links.
+From seminar #6, include every website material URL somewhere in the description.
+Expand site-relative paths such as `~/hyperseminar/06/slides.pdf` to `https://multihistory.org/hyperseminar/06/slides.pdf`.
+Changing a website material URL from seminar #6 onward triggers a live description check.
+The check verifies URL syntax and the presence of the expected links. It does not test link reachability.
+Seminar #5 is exempt from the link coverage check because its published description omits the slides and links to a different copy of the unfolding paper.
 For example
 
 ```text

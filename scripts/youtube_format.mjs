@@ -1,3 +1,5 @@
+import { href, site } from "../src/data/site.ts";
+
 export const firstStandardSeminarNumber = 5;
 
 export function expectedYouTubeTitle(seminar) {
@@ -30,16 +32,17 @@ export function checkYouTubeDescription(description, seminar) {
   if (/[<>]/.test(description)) errors.push("The YouTube description contains angle brackets.");
 
   const abstract = [];
+  const links = new Set();
   let resources;
   for (const rawLine of description.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     if (resources !== undefined) {
       resources.push(line);
-    } else if (/^(?:#{1,6}\s+)?Resources(?:\s*:.*)?$/i.test(line)) {
-      if (line !== "Resources:") errors.push("Use 'Resources:' on its own line.");
+    } else if (line === "Resources:") {
       resources = [];
     } else {
+      checkInlineLinks(line, errors, links);
       const metadata = line.match(/^(?:\*\*)?(Speaker|Time):(?:\*\*)?\s*(.*)$/);
       if (metadata && abstract.length === 0) {
         const value = metadata[2].trim();
@@ -50,10 +53,6 @@ export function checkYouTubeDescription(description, seminar) {
         continue;
       }
       if (/^(?:#{1,6}\s+|Hyperseminar #\d+:)/.test(line)) continue;
-      if (/^-\s+.+?\s+—\s+https?:\/\//i.test(line) || /^(?:-\s+)?https?:\/\/\S+$/i.test(line)) {
-        errors.push("Use 'Resources:' before standalone resource links.");
-        continue;
-      }
       const paragraph = line.replace(/^(?:\*\*)?Abstract:(?:\*\*)?\s*/i, "");
       if (paragraph) abstract.push(paragraph);
     }
@@ -62,7 +61,10 @@ export function checkYouTubeDescription(description, seminar) {
     errors.push("The YouTube description must contain a nonempty abstract.");
   }
   if (hasPlaceholder(description) || abstract.some(hasPlaceholder)) errors.push("The YouTube description contains placeholders.");
-  if (resources !== undefined) checkResources(resources, errors);
+  if (resources !== undefined) checkResources(resources, errors, links);
+  for (const url of expectedResourceUrls(seminar)) {
+    if (!links.has(url)) errors.push(`Missing website resource URL '${url}'.`);
+  }
   return errors;
 }
 
@@ -76,7 +78,42 @@ function hasPlaceholder(value) {
     || /^(?:speaker name|session title|topic|descriptive label|abstract(?: text)?|description(?: text)?|resource url|url|insert (?:the )?abstract(?: here)?)$/i.test(value.trim());
 }
 
-function checkResources(resources, errors) {
+export function expectedResourceUrls(seminar) {
+  // Seminar #5 omits the presentation and links to a different copy of the unfolding paper.
+  if (!seminar || seminar.number < 6) return [];
+  return (seminar.resources ?? []).map(({ href }) => absoluteResourceUrl(href)).sort();
+}
+
+function checkInlineLinks(line, errors, links) {
+  for (const [token] of line.matchAll(/\bhttps?:\/\/\S*/gi)) {
+    const bare = trimInlineUrl(token);
+    const url = resourceUrl(token);
+    const unwrapped = bare === token ? null : resourceUrl(bare);
+    if (!url && !unwrapped) {
+      errors.push(`Invalid HTTP(S) URL '${token}'.`);
+      continue;
+    }
+    if (url) links.add(url);
+    if (unwrapped) links.add(unwrapped);
+  }
+}
+
+function trimInlineUrl(token) {
+  const unmatched = new Set();
+  let open = 0;
+  for (const [index, character] of token.split("").entries()) {
+    if (character === "(") open++;
+    if (character === ")") {
+      if (open > 0) open--;
+      else unmatched.add(index);
+    }
+  }
+  let end = token.length;
+  while (end > 0 && (/[.,;:!?]/u.test(token[end - 1]) || unmatched.has(end - 1))) end--;
+  return token.slice(0, end);
+}
+
+function checkResources(resources, errors, links) {
   if (resources.length === 0) {
     errors.push("The Resources section must contain labeled links or be omitted.");
     return;
@@ -109,6 +146,7 @@ function checkResources(resources, errors) {
       errors.push(`Duplicate resource URL '${href}'.`);
     } else {
       urls.add(url);
+      links.add(url);
     }
   }
 }
@@ -120,4 +158,8 @@ function resourceUrl(href) {
   } catch {
     return null;
   }
+}
+
+export function absoluteResourceUrl(path) {
+  return path.startsWith("~/") ? new URL(href(path.slice(1)), site.url).href : resourceUrl(path);
 }
