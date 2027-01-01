@@ -1,3 +1,5 @@
+import { href, site } from "../src/data/site.ts";
+
 export const firstStandardSeminarNumber = 5;
 
 export function expectedYouTubeTitle(seminar) {
@@ -30,16 +32,17 @@ export function checkYouTubeDescription(description, seminar) {
   if (/[<>]/.test(description)) errors.push("The YouTube description contains angle brackets.");
 
   const abstract = [];
+  const links = new Set();
   let resources;
   for (const rawLine of description.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
     if (resources !== undefined) {
       resources.push(line);
-    } else if (/^(?:#{1,6}\s+)?Resources(?:\s*:.*)?$/i.test(line)) {
-      if (line !== "Resources:") errors.push("Use 'Resources:' on its own line.");
+    } else if (line === "Resources:") {
       resources = [];
     } else {
+      checkInlineLinks(line, errors, links);
       const metadata = line.match(/^(?:\*\*)?(Speaker|Time):(?:\*\*)?\s*(.*)$/);
       if (metadata && abstract.length === 0) {
         const value = metadata[2].trim();
@@ -51,10 +54,6 @@ export function checkYouTubeDescription(description, seminar) {
       }
       if (/^(?:#{1,6}\s+|Hyperseminar #\d+:)/.test(line)) continue;
       const paragraph = line.replace(/^(?:\*\*)?Abstract:(?:\*\*)?\s*/i, "");
-      if (isStandaloneResourceLink(paragraph)) {
-        errors.push("Use 'Resources:' before standalone resource links.");
-        continue;
-      }
       if (paragraph) abstract.push(paragraph);
     }
   }
@@ -62,7 +61,10 @@ export function checkYouTubeDescription(description, seminar) {
     errors.push("The YouTube description must contain a nonempty abstract.");
   }
   if (hasPlaceholder(description) || abstract.some(hasPlaceholder)) errors.push("The YouTube description contains placeholders.");
-  if (resources !== undefined) checkResources(resources, errors);
+  if (resources !== undefined) checkResources(resources, errors, links);
+  for (const url of expectedResourceUrls(seminar)) {
+    if (!links.has(url)) errors.push(`Missing website resource URL '${url}'.`);
+  }
   return errors;
 }
 
@@ -76,7 +78,30 @@ function hasPlaceholder(value) {
     || /^(?:speaker name|session title|topic|descriptive label|abstract(?: text)?|description(?: text)?|resource url|url|insert (?:the )?abstract(?: here)?)$/i.test(value.trim());
 }
 
-function checkResources(resources, errors) {
+export function expectedResourceUrls(seminar) {
+  // Seminar #5 omits the presentation and links to a different copy of the unfolding paper.
+  if (!seminar || seminar.number < 6) return [];
+  return (seminar.resources ?? []).map(({ href }) => absoluteResourceUrl(href)).sort();
+}
+
+function checkInlineLinks(line, errors, links) {
+  for (const match of line.matchAll(/\bhttps?:\/\/\S*/gi)) {
+    const token = match[0];
+    const url = resourceUrl(token);
+    if (!url) {
+      errors.push(`Invalid HTTP(S) URL '${token}'.`);
+      continue;
+    }
+    links.add(url);
+    // Also allow sentence punctuation and parentheses around a link in prose.
+    let bare = token.replace(/[.,;:!?]+$/, "");
+    if (line[match.index - 1] === "(") bare = bare.replace(/\)$/, "");
+    const unwrapped = bare !== token && resourceUrl(bare);
+    if (unwrapped) links.add(unwrapped);
+  }
+}
+
+function checkResources(resources, errors, links) {
   if (resources.length === 0) {
     errors.push("The Resources section must contain labeled links or be omitted.");
     return;
@@ -109,6 +134,7 @@ function checkResources(resources, errors) {
       errors.push(`Duplicate resource URL '${href}'.`);
     } else {
       urls.add(url);
+      links.add(url);
     }
   }
 }
@@ -122,20 +148,6 @@ function resourceUrl(href) {
   }
 }
 
-function isStandaloneResourceLink(line) {
-  const match = line.match(/^(?:(?<bullet>[-*+]|\d+[.)])\s+)?(?<prefix>.*?)https?:\/\/\S+$/i);
-  if (!match) return false;
-  const { bullet, prefix } = match.groups;
-  const text = prefix.trimEnd();
-  if (!text) return true;
-
-  const separatedLabel = text.match(/^(.*?)\s*(?::|\s[-–—])$/u)?.[1];
-  if (bullet && separatedLabel !== undefined) return true;
-  if (!bullet && separatedLabel === undefined) return false;
-
-  const label = separatedLabel ?? text;
-  const name = label.replace(/\s+\([^()]+\)$/u, "");
-  const resourceName = /^(?:papers?|preprints?|articles?|code|slides|notes|materials?|whiteboard|presentation|repository|download|recording|video|dataset|data|documentation|doi|links?|resources?|arxiv)$/iu;
-  return /^\[[^\[\]]+\]$/u.test(label)
-    || resourceName.test(name.replace(/^(?:research|reference|project|source|lecture|seminar|related)\s+/iu, ""));
+export function absoluteResourceUrl(path) {
+  return path.startsWith("~/") ? new URL(href(path.slice(1)), site.url).href : resourceUrl(path);
 }

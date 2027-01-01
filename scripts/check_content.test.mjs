@@ -20,6 +20,8 @@ function checkFixture(t, { update, updateBase, files = {} } = {}) {
     writeFileSync(localPath, content);
   }
 
+  mkdirSync(join(root, "src/data"), { recursive: true });
+  copyFileSync(join(repository, "src/data/site.ts"), join(root, "src/data/site.ts"));
   mkdirSync(join(root, "scripts"));
   for (const script of ["check_content.mjs", "hyperseminar_manifest.mjs", "youtube_format.mjs"]) {
     copyFileSync(join(repository, "scripts", script), join(root, "scripts", script));

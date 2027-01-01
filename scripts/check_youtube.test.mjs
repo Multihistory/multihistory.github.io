@@ -33,6 +33,16 @@ test("selects new or changed metadata from #5 onward", () => {
   assert.deepEqual(selectSeminars([{ ...current, resources: [] }], [current]), []);
 });
 
+test("changes to website resource URLs trigger verification from #6 onward", () => {
+  const paper = { label: "Paper", href: "https://arxiv.org/abs/1234.56789" };
+  const slides = { label: "Slides", href: "~/hyperseminar/06/slides.pdf" };
+  const record = { ...seminar(6), resources: [paper, slides] };
+  assert.deepEqual(selectSeminars([record], [seminar(6)]), [record]);
+  assert.deepEqual(selectSeminars([seminar(6)], [record]), [seminar(6)]);
+  assert.deepEqual(selectSeminars([{ ...record, resources: [slides, { ...paper, label: "Article" }] }], [record]), []);
+  assert.deepEqual(selectSeminars([{ ...seminar(5), resources: [paper] }], [seminar(5)]), []);
+});
+
 test("fetches at most 50 IDs at a time without putting the API key in the URL", async () => {
   const records = Array.from({ length: 51 }, (_, index) => seminar(index + 6));
   const batchSizes = [];

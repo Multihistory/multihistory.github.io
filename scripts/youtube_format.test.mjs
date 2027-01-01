@@ -82,8 +82,7 @@ test("descriptions reject missing abstracts, incomplete headings and placeholder
     "# Hyperseminar #6: Geometry",
     "https://arxiv.org/abs/1234.56789",
     "Resources:\n- Paper — https://arxiv.org/abs/1234.56789",
-    "We study rewriting.\n- Paper — https://arxiv.org/abs/1234.56789",
-    "We study rewriting.\nResources",
+    "- https://arxiv.org/abs/1234.56789",
     "We study rewriting.\n[Abstract: state the question or subject]",
     "We study rewriting.\nTODO",
     "We study rewriting.\nResources:\n- Paper — https://example.org/",
@@ -93,37 +92,35 @@ test("descriptions reject missing abstracts, incomplete headings and placeholder
   }
 });
 
-test("description abstracts cannot be replaced by standalone resource links", () => {
+test("only an explicit Resources: heading starts a structured list", () => {
   const url = "https://arxiv.org/abs/1234.56789";
-  for (const link of [
-    `- Paper: ${url}`,
-    `- Paper - ${url}`,
-    `* Paper ${url}`,
-    `Paper: ${url}`,
-    `- Research paper: ${url}`,
+  for (const paragraph of [
+    `We extend results from ${url} to finite graphs.`,
+    `- We extend results from ${url} to finite graphs.`,
+    `- We extend the results presented in ${url}`,
+    `We extend the construction described here: ${url}`,
+    `- We extend the construction described here: ${url}`,
+    `1. We generalize: ${url}`,
     `- Presentation (PDF): ${url}`,
-    `Presentation (PDF): ${url}`,
-    `- [A maintained repository] - ${url}`,
-    `- A longer resource label for the whole session — ${url}`,
-    `- A longer resource label for the whole session - ${url}`,
+    `- Paper — ${url}`,
   ]) {
-    assert.deepEqual(checkYouTubeDescription(link), [
-      "Use 'Resources:' before standalone resource links.",
-      "The YouTube description must contain a nonempty abstract.",
-    ]);
-    assert.deepEqual(checkYouTubeDescription(`We study finite geometry.\n${link}`), [
-      "Use 'Resources:' before standalone resource links.",
-    ]);
+    assert.deepEqual(checkYouTubeDescription(paragraph), []);
   }
-  assert.deepEqual(checkYouTubeDescription(`Abstract: - Paper: ${url}`), [
-    "Use 'Resources:' before standalone resource links.",
-    "The YouTube description must contain a nonempty abstract.",
-  ]);
-  assert.deepEqual(checkYouTubeDescription(`We extend results from ${url} to finite graphs.`), []);
-  assert.deepEqual(checkYouTubeDescription(`- We extend results from ${url} to finite graphs.`), []);
-  assert.deepEqual(checkYouTubeDescription(`- We extend the results presented in ${url}`), []);
-  assert.deepEqual(checkYouTubeDescription(`We extend the construction described here: ${url}`), []);
-  assert.deepEqual(checkYouTubeDescription(`We generalize: ${url}`), []);
+  for (const url of ["https://", "https:///paper", "http://arxiv.org/%xy"]) {
+    assert.deepEqual(checkYouTubeDescription(`We extend ${url} to finite graphs.`), [`Invalid HTTP(S) URL '${url}'.`]);
+  }
+});
+
+test("from #6 each website resource must occur in prose or in the optional list", () => {
+  const paper = "https://arxiv.org/abs/1234.56789";
+  const slides = "https://multihistory.org/hyperseminar/06/slides.pdf";
+  const record = { ...seminar, resources: [{ href: paper }, { href: "~/hyperseminar/06/slides.pdf" }] };
+  const abstract = `We extend the construction (${paper}).`;
+  assert.deepEqual(checkYouTubeDescription(`${abstract} See ${slides}.`, record), []);
+  assert.deepEqual(checkYouTubeDescription(`${abstract}\nResources:\n- Slides — ${slides}`, record), []);
+  assert.deepEqual(checkYouTubeDescription(`${abstract} See ${slides}.bak`, record), [`Missing website resource URL '${slides}'.`]);
+  assert.deepEqual(checkYouTubeDescription(abstract, { ...record, number: 5 }), []);
+  assert.notDeepEqual(checkYouTubeDescription("We extend https:///paper", { ...record, number: 5 }), []);
 });
 
 test("description character limit counts Unicode characters", () => {

@@ -1,8 +1,10 @@
 import { readFileSync, realpathSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber } from "./youtube_format.mjs";
 import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
+import { expectedResourceUrls } from "./youtube_format.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const channelId = "UCDVqBhecL0UYEGo9-FT8YmA";
@@ -50,6 +52,7 @@ export function selectSeminars(seminars, baseSeminars = []) {
   const previousByNumber = new Map(baseSeminars.map((seminar) => [seminar.number, seminar]));
   return seminars.filter((seminar) => {
     if (seminar.number < firstStandardSeminarNumber) return false;
+    if (!isDeepStrictEqual(expectedResourceUrls(seminar), expectedResourceUrls(previousByNumber.get(seminar.number)))) return true;
     const previous = previousByNumber.get(seminar.number);
     return !previous || youtubeFields.some((field) => seminar[field] !== previous[field]);
   });
