@@ -1,6 +1,8 @@
 import { href, site } from "../src/data/site.ts";
 
 export const firstStandardSeminarNumber = 5;
+export const youtubeChannelId = "UCDVqBhecL0UYEGo9-FT8YmA";
+export const youtubeFormatPaths = ["scripts/youtube_format.mjs", "src/data/site.ts"];
 
 export function expectedYouTubeTitle(seminar) {
   const topic = seminar.youtubeTopic ?? seminar.title;
@@ -66,6 +68,39 @@ export function checkYouTubeDescription(description, seminar) {
     if (!links.has(url)) errors.push(`Missing website resource URL '${url}'.`);
   }
   return errors;
+}
+
+export function expectedYouTubeDescription({ youtubeDescription, resources }) {
+  const { abstract, additionalResources = [] } = youtubeDescription;
+  const lines = [...resources, ...additionalResources].map(({ label, href }) => `- ${label} — ${absoluteResourceUrl(href)}`);
+  return lines.length ? `${abstract}\n\nResources:\n\n${lines.join("\n")}` : abstract;
+}
+
+export function checkManagedYouTubeDescription(seminar) {
+  if (seminar.number < firstStandardSeminarNumber) {
+    return [`YouTube metadata synchronization starts at Hyperseminar #${firstStandardSeminarNumber}.`];
+  }
+  const description = seminar.youtubeDescription;
+  if (typeof description?.abstract !== "string" || !description.abstract.trim() ||
+      description.abstract !== description.abstract.trim() ||
+      Object.keys(description).some((key) => !["abstract", "additionalResources"].includes(key))) {
+    return ["youtubeDescription must contain a nonempty, trimmed abstract and optional additionalResources."];
+  }
+  if (description.abstract.split(/\r?\n/).some((line) => line.trim() === "Resources:")) {
+    return ["The Resources section is generated. Keep it out of youtubeDescription.abstract."];
+  }
+  const { additionalResources = [] } = description;
+  if (!Array.isArray(additionalResources) || additionalResources.some((item) =>
+    !item || Object.keys(item).some((key) => !["label", "href"].includes(key)) || !isTrimmedLine(item.href) || !resourceUrl(item.href)
+  )) {
+    return ["youtubeDescription.additionalResources must be an array of labels and absolute HTTP(S) links."];
+  }
+  if (!Array.isArray(seminar.resources) || [...seminar.resources, ...additionalResources].some((item) =>
+    !isTrimmedLine(item?.label) || !isTrimmedLine(item.href) || (!/^~\/[^/\\\s]/.test(item.href) && !resourceUrl(item.href))
+  )) {
+    return ["Each YouTube resource needs a single-line label and valid URL."];
+  }
+  return checkYouTubeDescription(expectedYouTubeDescription(seminar), seminar);
 }
 
 function isTrimmedLine(value) {

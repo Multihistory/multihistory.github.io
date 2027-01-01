@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { checkPublishedSeminars, selectSeminars } from "./check_youtube.mjs";
-import { expectedYouTubeTitle } from "./youtube_format.mjs";
+import { checkManagedYouTubeDescription, expectedYouTubeDescription, expectedYouTubeTitle } from "./youtube_format.mjs";
 
 const channelId = "UCDVqBhecL0UYEGo9-FT8YmA";
 
 function seminar(number) {
-  return { number, title: "A mathematical question", speaker: "Kai Cieliebak", videoId: `v${String(number).padStart(10, "0")}` };
+  return { number, resources: [], title: "A mathematical question", speaker: "Kai Cieliebak", videoId: `v${String(number).padStart(10, "0")}` };
 }
 
 function video(record) {
@@ -26,6 +26,7 @@ test("selects new or changed metadata from #5 onward", () => {
   assert.deepEqual(selectSeminars([{ ...legacy, title: "Changed title" }, current], [legacy, current]), []);
   for (const change of [
     { title: "Revised title" }, { speaker: null }, { videoId: "abcdefghijk" }, { youtubeTopic: "Short topic" },
+    { youtubeDescription: { abstract: "The revised abstract." } },
   ]) {
     const changed = { ...current, ...change };
     assert.deepEqual(selectSeminars([legacy, changed], [legacy, current]), [changed]);
@@ -85,4 +86,88 @@ test("reports API errors and timeouts without exposing response bodies or transp
   const timedOut = await checkPublishedSeminars(records, "mock-key", async () => { throw new DOMException("mock-key", "TimeoutError"); });
   assert.ok(timedOut[0].includes("timed out"));
   assert.ok([...denied, ...malformed, ...unavailable, ...timedOut].every((error) => !error.includes("mock-key")));
+});
+
+test("PR checks allow pending managed edits but still verify channels and unmanaged titles", async () => {
+  const managed = { ...seminar(6), youtubeDescription: { abstract: "The revised abstract." } };
+  const unmanaged = seminar(7);
+  const first = video(managed);
+  const second = video(unmanaged);
+  second.snippet.title = "Old title";
+  const request = async () => Response.json({ items: [first, second] });
+  const strict = await checkPublishedSeminars([managed], "mock-key", request);
+  assert.ok(strict.some((error) => error.includes("youtubeDescription")));
+  first.snippet.title = "Old title";
+  const options = { allowManagedChanges: true };
+  const errors = await checkPublishedSeminars([managed, unmanaged], "mock-key", request, options);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /#7.*title/);
+  first.snippet.channelId = "different-channel";
+  const wrongChannel = await checkPublishedSeminars([managed], "mock-key", request, options);
+  assert.match(wrongChannel[0], /#6.*channel/);
+});
+
+test("opting out alone needs no live check, even for an unavailable recording", () => {
+  const unmanaged = seminar(6);
+  const managed = { ...unmanaged, youtubeDescription: { abstract: "The original abstract." } };
+  const revised = { ...managed, youtubeDescription: { abstract: "The revised abstract." } };
+  const renamed = { ...unmanaged, title: "Another mathematical question" };
+  assert.deepEqual(selectSeminars([unmanaged], [managed]), []);
+  assert.deepEqual(selectSeminars([renamed], [managed]), [renamed]);
+  assert.deepEqual(selectSeminars([managed], [unmanaged]), [managed]);
+  assert.deepEqual(selectSeminars([revised], [managed]), [revised]);
+});
+
+test("managed descriptions include website materials and optional YouTube-only links", async () => {
+  const abstract = "We study finite geometry.\n\nWe start with a triangle.";
+  const record = { ...seminar(6), youtubeDescription: { abstract } };
+  assert.equal(expectedYouTubeDescription(record), abstract);
+  record.resources = [{ label: "Slides", href: "~/hyperseminar/06/slides.pdf" }];
+  record.youtubeDescription.additionalResources = [{ label: "Code", href: "https://github.com/Multihistory" }];
+  const expected = abstract + "\n\nResources:\n\n- Slides — https://multihistory.org/hyperseminar/06/slides.pdf\n- Code — https://github.com/Multihistory";
+  assert.equal(expectedYouTubeDescription(record), expected);
+  assert.deepEqual(checkManagedYouTubeDescription(record), []);
+  const published = video(record);
+  published.snippet.description = expected;
+  assert.deepEqual(await checkPublishedSeminars([record], "mock-key", async () => Response.json({ items: [published] })), []);
+});
+
+test("managed validation checks the schema and the complete generated description", () => {
+  const abstract = "We study finite geometry.";
+  const record = { ...seminar(6), resources: [{ label: "Guide", href: "~/guides/" }] };
+  for (const youtubeDescription of [
+    abstract, null, {}, { abstract, resources: [] }, { abstract: "a".repeat(5000) },
+    { abstract: abstract + "\nResources:\n- Code — https://github.com/Multihistory" },
+    { abstract, additionalResources: null },
+    { abstract, additionalResources: [null] },
+    { abstract, additionalResources: [{ label: "Code", href: "javascript:alert(1)" }] },
+    { abstract, additionalResources: [{ label: "Guide again", href: "https://multihistory.org/guides/" }] },
+    { abstract, additionalResources: [{ label: "Extra\nline", href: "https://github.com/Multihistory" }] },
+  ]) {
+    assert.notDeepEqual(checkManagedYouTubeDescription({ ...record, youtubeDescription }), []);
+  }
+});
+
+test("managed PR checks compare rendered text, including website labels and URLs", () => {
+  const paper = { label: "Paper", href: "https://arxiv.org/abs/1234.56789" };
+  const record = { ...seminar(6), resources: [paper], youtubeDescription: { abstract: "We discuss graph limits." } };
+  assert.deepEqual(selectSeminars([structuredClone(record)], [record]), []);
+  assert.deepEqual(selectSeminars([{ ...record, resources: [{ ...paper, download: true }] }], [record]), []);
+  for (const change of [
+    { resources: [] },
+    { resources: [{ ...paper, label: "Article" }] },
+    { resources: [{ ...paper, href: "https://arxiv.org/abs/1234.56790" }] },
+    { youtubeDescription: { ...record.youtubeDescription, additionalResources: [{ label: "Code", href: "https://github.com/Multihistory" }] } },
+  ]) {
+    const changed = { ...record, ...change };
+    assert.deepEqual(selectSeminars([changed], [record]), [changed]);
+  }
+});
+
+test("a shared format change rechecks unchanged enrolled recordings", () => {
+  const managed = { ...seminar(6), youtubeDescription: { abstract: "We discuss graph limits." } };
+  const unmanaged = seminar(7);
+  const previouslyManaged = { ...unmanaged, youtubeDescription: { abstract: "We discuss graph sequences." } };
+  assert.deepEqual(selectSeminars([managed, unmanaged], [managed, previouslyManaged], { formatChanged: true }), [managed]);
+  assert.deepEqual(selectSeminars([managed, unmanaged], [managed, previouslyManaged]), []);
 });
