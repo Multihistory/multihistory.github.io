@@ -116,6 +116,7 @@ For new or changed recording metadata from #5 onward, the live check verifies th
 For unenrolled recordings, it also checks the published title against the generated title and validates the published description format.
 An enrolled recording may still show the previous text until deployment.
 Changes to an enrolled recording's material labels, URLs or order trigger a live check when they change the generated text.
+Changes to shared YouTube formatting or site settings trigger a live check of all enrolled recordings.
 
 To configure the live check, a repository maintainer must enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) in a Google Cloud project, create an API key in [Credentials](https://console.cloud.google.com/apis/credentials) and restrict the key to the YouTube Data API v3.
 Store the key as the Actions repository secret `YOUTUBE_API_KEY` under Settings → Secrets and variables → Actions.
@@ -147,6 +148,7 @@ If the environment requires approval, a pending review also delays subsequent Pa
 Preview the first recording and review its full text in a pull request.
 After GitHub Pages deploys, the `youtube` job runs `npm run sync:youtube -- --apply "$GITHUB_SHA"`.
 Apply uses the manifest committed at that SHA. The read-only preview uses the working copy.
+Apply requires the checkout's formatter and site settings to match that commit.
 The script checks that the deployed commit is still the tip of `main` before contacting Google and before each video update.
 If it detects a newer commit, it skips the remaining updates.
 Completed updates stay in place until the next deployment reconciles the enrolled recordings.

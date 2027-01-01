@@ -1,8 +1,8 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkYouTubeTitle, checkYouTubeDescription, expectedYouTubeDescription, firstStandardSeminarNumber, youtubeChannelId } from "./youtube_format.mjs";
-import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
+import { checkYouTubeTitle, checkYouTubeDescription, expectedYouTubeDescription, firstStandardSeminarNumber, youtubeChannelId, youtubeFormatPaths } from "./youtube_format.mjs";
+import { fileMatchesBase, metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const youtubeFields = ["number", "videoId", "title", "speaker", "youtubeTopic"];
@@ -17,7 +17,9 @@ async function main(args) {
   let candidates;
   try {
     const seminars = parseSeminars(readFileSync(join(root, metadataPath), "utf8"));
-    candidates = selectSeminars(seminars, args.length > 0 ? readBaseSeminars(args[1]) : []);
+    const base = args[1];
+    const formatChanged = base !== undefined && youtubeFormatPaths.some((path) => !fileMatchesBase(base, path));
+    candidates = selectSeminars(seminars, base === undefined ? [] : readBaseSeminars(base), { formatChanged });
   } catch (error) {
     console.error(`Cannot select Hyperseminars to verify: ${error.message}`);
     process.exitCode = 1;
@@ -45,14 +47,14 @@ async function main(args) {
   }
 }
 
-export function selectSeminars(seminars, baseSeminars = []) {
+export function selectSeminars(seminars, baseSeminars = [], { formatChanged = false } = {}) {
   const previousByNumber = new Map(baseSeminars.map((seminar) => [seminar.number, seminar]));
   return seminars.filter((seminar) => {
     if (seminar.number < firstStandardSeminarNumber) return false;
     const previous = previousByNumber.get(seminar.number);
     if (!previous || youtubeFields.some((field) => seminar[field] !== previous[field])) return true;
     if (!Object.hasOwn(seminar, "youtubeDescription")) return false;
-    return !Object.hasOwn(previous, "youtubeDescription")
+    return formatChanged || !Object.hasOwn(previous, "youtubeDescription")
       || expectedYouTubeDescription(seminar) !== expectedYouTubeDescription(previous);
   });
 }

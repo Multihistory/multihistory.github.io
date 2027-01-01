@@ -2,6 +2,7 @@ import { href, site } from "../src/data/site.ts";
 
 export const firstStandardSeminarNumber = 5;
 export const youtubeChannelId = "UCDVqBhecL0UYEGo9-FT8YmA";
+export const youtubeFormatPaths = ["scripts/youtube_format.mjs", "src/data/site.ts"];
 
 export function expectedYouTubeTitle(seminar) {
   const topic = seminar.youtubeTopic ?? seminar.title;

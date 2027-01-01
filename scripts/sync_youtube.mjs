@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
-import { checkManagedYouTubeDescription, checkYouTubeTitle, expectedYouTubeDescription, expectedYouTubeTitle, youtubeChannelId } from "./youtube_format.mjs";
+import { fileMatchesBase, metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
+import { checkManagedYouTubeDescription, checkYouTubeTitle, expectedYouTubeDescription, expectedYouTubeTitle, youtubeChannelId, youtubeFormatPaths } from "./youtube_format.mjs";
 
 const videosEndpoint = "https://youtube.googleapis.com/youtube/v3/videos";
 const root = new URL("../", import.meta.url);
@@ -17,6 +17,11 @@ async function main(args) {
     if (apply && readMainTip() !== mainSha) {
       console.log("Skipping YouTube synchronization for an older revision of main.");
       return;
+    }
+    if (apply) {
+      for (const path of youtubeFormatPaths) {
+        if (!fileMatchesBase(mainSha, path)) throw new Error(`${path} differs from the deployed revision. Run apply from the deployed checkout.`);
+      }
     }
     const seminars = apply ? readBaseSeminars(mainSha) : parseSeminars(readFileSync(new URL(metadataPath, root), "utf8"));
     if (!seminars.length) throw new Error(`Missing ${metadataPath} in ${mainSha}.`);

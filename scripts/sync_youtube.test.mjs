@@ -205,21 +205,28 @@ test("apply reads the verified main manifest even on a dirty feature branch", (t
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.org");
   mkdirSync(join(cwd, "src/data"), { recursive: true });
-  copyFileSync(new URL("../src/data/site.ts", import.meta.url), join(cwd, "src/data/site.ts"));
+  const settings = join(cwd, "src/data/site.ts");
+  copyFileSync(new URL("../src/data/site.ts", import.meta.url), settings);
+  mkdirSync(join(cwd, "scripts"));
+  for (const name of ["sync_youtube.mjs", "youtube_format.mjs", "hyperseminar_manifest.mjs"]) {
+    copyFileSync(new URL(name, import.meta.url), join(cwd, "scripts", name));
+  }
   const path = join(cwd, "src/data/hyperseminars.json");
   const { youtubeDescription, ...unmanaged } = seminar;
   writeFileSync(path, JSON.stringify([unmanaged]));
-  git("add", "src");
+  git("add", "src", "scripts");
   git("commit", "--quiet", "-m", "main");
   const main = git("rev-parse", "HEAD");
   git("switch", "--quiet", "-c", "feature");
   writeFileSync(path, JSON.stringify([seminar]));
   git("commit", "--quiet", "-am", "feature");
   writeFileSync(path, "invalid local JSON");
-  mkdirSync(join(cwd, "scripts"));
-  for (const name of ["sync_youtube.mjs", "youtube_format.mjs", "hyperseminar_manifest.mjs"]) {
-    copyFileSync(new URL(name, import.meta.url), join(cwd, "scripts", name));
-  }
   const output = execFileSync(process.execPath, ["scripts/sync_youtube.mjs", "--apply", main], options);
   assert.match(output, /No managed YouTube metadata changes/);
+
+  writeFileSync(settings, 'export const site = { url: "https://staging.example.org", base: "/preview" }; export const href = (path) => path;');
+  assert.throws(() => execFileSync(process.execPath, ["scripts/sync_youtube.mjs", "--apply", main], {
+    ...options,
+    stdio: ["ignore", "pipe", "pipe"],
+  }), /src\/data\/site\.ts differs from the deployed revision/);
 });

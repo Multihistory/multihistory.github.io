@@ -153,3 +153,11 @@ test("managed PR checks compare rendered text, including website labels and URLs
     assert.deepEqual(selectSeminars([changed], [record]), [changed]);
   }
 });
+
+test("a shared format change rechecks unchanged enrolled recordings", () => {
+  const managed = { ...seminar(6), youtubeDescription: { abstract: "We discuss graph limits." } };
+  const unmanaged = seminar(7);
+  const previouslyManaged = { ...unmanaged, youtubeDescription: { abstract: "We discuss graph sequences." } };
+  assert.deepEqual(selectSeminars([managed, unmanaged], [managed, previouslyManaged], { formatChanged: true }), [managed]);
+  assert.deepEqual(selectSeminars([managed, unmanaged], [managed, previouslyManaged]), []);
+});
