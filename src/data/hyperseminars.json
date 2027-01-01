@@ -88,5 +88,20 @@
       { "label": "Sprinkling theorem", "href": "https://arxiv.org/abs/gr-qc/0605006" },
       { "label": "SetReplace", "href": "https://github.com/maxitg/SetReplace" }
     ]
+  },
+  {
+    "number": 6,
+    "title": "New Year Meetup",
+    "date": "2027-01-01",
+    "speaker": null,
+    "videoId": "Eao2CavUs50",
+    "cover": "src/assets/hyperseminar/06/thumbnail.png",
+    "resources": [
+      {
+        "label": "SetReplace fireworks (WL)",
+        "href": "~/hyperseminar/06/new-year-meetup-setreplace-fireworks-2027-01-01.wl",
+        "download": true
+      }
+    ]
   }
 ]
