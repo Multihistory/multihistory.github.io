@@ -85,20 +85,32 @@ export function expectedResourceUrls(seminar) {
 }
 
 function checkInlineLinks(line, errors, links) {
-  for (const match of line.matchAll(/\bhttps?:\/\/\S*/gi)) {
-    const token = match[0];
+  for (const [token] of line.matchAll(/\bhttps?:\/\/\S*/gi)) {
+    const bare = trimInlineUrl(token);
     const url = resourceUrl(token);
-    if (!url) {
+    const unwrapped = bare === token ? null : resourceUrl(bare);
+    if (!url && !unwrapped) {
       errors.push(`Invalid HTTP(S) URL '${token}'.`);
       continue;
     }
-    links.add(url);
-    // Also allow sentence punctuation and parentheses around a link in prose.
-    let bare = token.replace(/[.,;:!?]+$/, "");
-    if (line[match.index - 1] === "(") bare = bare.replace(/\)$/, "");
-    const unwrapped = bare !== token && resourceUrl(bare);
+    if (url) links.add(url);
     if (unwrapped) links.add(unwrapped);
   }
+}
+
+function trimInlineUrl(token) {
+  const unmatched = new Set();
+  let open = 0;
+  for (const [index, character] of token.split("").entries()) {
+    if (character === "(") open++;
+    if (character === ")") {
+      if (open > 0) open--;
+      else unmatched.add(index);
+    }
+  }
+  let end = token.length;
+  while (end > 0 && (/[.,;:!?]/u.test(token[end - 1]) || unmatched.has(end - 1))) end--;
+  return token.slice(0, end);
 }
 
 function checkResources(resources, errors, links) {

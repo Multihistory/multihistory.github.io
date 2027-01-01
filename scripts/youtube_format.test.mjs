@@ -123,6 +123,18 @@ test("from #6 each website resource must occur in prose or in the optional list"
   assert.notDeepEqual(checkYouTubeDescription("We extend https:///paper", { ...record, number: 5 }), []);
 });
 
+test("inline links can be followed by closing parentheses and punctuation", () => {
+  for (const href of [
+    "https://arxiv.org/abs/1234.56789",
+    "https://arxiv.org/reference_(graph)",
+    "https://arxiv.org:8443",
+    "https://[2001:db8::1]",
+  ]) {
+    const record = { ...seminar, resources: [{ href }] };
+    assert.deepEqual(checkYouTubeDescription(`We extend the construction (see ${href}).`, record), []);
+  }
+});
+
 test("description character limit counts Unicode characters", () => {
   const description = "We study geometry. ";
   const text = description + "🧮".repeat(5000 - [...description].length);

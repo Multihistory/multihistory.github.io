@@ -1,10 +1,10 @@
+import { expectedResourceUrls } from "./youtube_format.mjs";
 import { readFileSync, realpathSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber } from "./youtube_format.mjs";
 import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
-import { expectedResourceUrls } from "./youtube_format.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const channelId = "UCDVqBhecL0UYEGo9-FT8YmA";
