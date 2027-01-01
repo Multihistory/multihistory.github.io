@@ -1,8 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { metadataPath, parseSeminars } from "./hyperseminar_manifest.mjs";
-import { checkManagedYouTubeDescription, checkYouTubeTitle, expectedYouTubeTitle, youtubeChannelId } from "./youtube_format.mjs";
+import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
+import { checkManagedYouTubeDescription, checkYouTubeTitle, expectedYouTubeDescription, expectedYouTubeTitle, youtubeChannelId } from "./youtube_format.mjs";
 
 const videosEndpoint = "https://youtube.googleapis.com/youtube/v3/videos";
 const root = new URL("../", import.meta.url);
@@ -18,7 +18,8 @@ async function main(args) {
       console.log("Skipping YouTube synchronization for an older revision of main.");
       return;
     }
-    const seminars = parseSeminars(readFileSync(new URL(metadataPath, root), "utf8"));
+    const seminars = apply ? readBaseSeminars(mainSha) : parseSeminars(readFileSync(new URL(metadataPath, root), "utf8"));
+    if (!seminars.length) throw new Error(`Missing ${metadataPath} in ${mainSha}.`);
     const changes = await syncYouTubeMetadata(seminars, {
       apply,
       beforeUpdate: () => {
@@ -52,59 +53,91 @@ export async function syncYouTubeMetadata(seminars, { apply = false, beforeUpdat
   const headers = apply
     ? { Authorization: `Bearer ${await getAccessToken(env, request)}` }
     : { "X-Goog-Api-Key": required(env, "YOUTUBE_API_KEY") };
-  const changes = [];
+  const pending = [];
   for (let offset = 0; offset < managed.length; offset += 50) {
     const batch = managed.slice(offset, offset + 50);
-    const url = new URL(videosEndpoint);
-    url.searchParams.set("part", "snippet,status");
-    url.searchParams.set("id", batch.map((seminar) => seminar.videoId).join(","));
-    url.searchParams.set("fields", "items(id,status(privacyStatus),snippet(channelId,title,description,categoryId,tags,defaultLanguage,defaultAudioLanguage))");
-    const response = await requestJson(request, url, { headers }, "Read YouTube metadata");
-    if (!Array.isArray(response?.items)) throw new Error("YouTube did not return a video list.");
-    const videos = new Map(response.items.map((video) => [video.id, video]));
-    for (const seminar of batch) {
-      const video = videos.get(seminar.videoId);
-      const current = video?.snippet;
-      if (current?.channelId !== youtubeChannelId) {
-        throw new Error(`Hyperseminar #${seminar.number}: recording is missing or belongs to a different YouTube channel.`);
-      }
-      if (!["public", "unlisted"].includes(video.status?.privacyStatus)) {
-        throw new Error(`Hyperseminar #${seminar.number}: recording must be public or unlisted.`);
-      }
-      if (typeof current.title !== "string" || typeof current.description !== "string" || !current.categoryId) {
-        throw new Error(`Hyperseminar #${seminar.number}: YouTube returned an incomplete video snippet.`);
-      }
-      const title = expectedYouTubeTitle(seminar);
-      const description = seminar.youtubeDescription;
-      const fields = [];
-      const titleChanged = title.normalize("NFC") !== current.title.normalize("NFC");
-      if (titleChanged) fields.push("title");
-      if (description !== current.description) fields.push("description");
-      if (fields.length === 0) continue;
-
-      const snippet = { title: titleChanged ? title : current.title, description, categoryId: current.categoryId };
-      for (const field of ["tags", "defaultLanguage", "defaultAudioLanguage"]) {
-        if (Object.hasOwn(current, field)) snippet[field] = current[field];
-      }
-      changes.push({ number: seminar.number, id: seminar.videoId, fields, snippet });
-    }
+    pending.push(...await readChanges(batch, headers, request));
   }
+  if (!apply) return pending.map(({ seminar, fields }) => ({ number: seminar.number, fields }));
 
-  if (apply) {
-    for (const { number, id, snippet } of changes) {
-      beforeUpdate();
-      const response = await requestJson(request, `${videosEndpoint}?part=snippet`, {
-        method: "PUT",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ id, snippet }),
-      }, `Update Hyperseminar #${number}`);
-      if (response?.id !== id || response.snippet?.title?.normalize("NFC") !== snippet.title.normalize("NFC") ||
-          response.snippet?.description !== snippet.description) {
-        throw new Error(`Hyperseminar #${number}: YouTube did not confirm the requested title and description.`);
-      }
+  const updates = [];
+  for (const { seminar } of pending) {
+    const [change] = await readChanges([seminar], headers, request);
+    if (!change) continue;
+    const { number, videoId: id } = seminar;
+    const { snippet, fields, etag } = change;
+    if (typeof etag !== "string" || !etag) throw new Error(`Hyperseminar #${number}: YouTube did not return a video ETag.`);
+    const ifMatch = etag.startsWith('"') ? etag : `"${etag}"`;
+    beforeUpdate();
+    const response = await requestJson(request, `${videosEndpoint}?part=snippet`, {
+      method: "PUT",
+      headers: { ...headers, "If-Match": ifMatch, "Content-Type": "application/json" },
+      body: JSON.stringify({ id, snippet }),
+    }, `Update Hyperseminar #${number}`);
+    if (response?.id !== id || response.snippet?.title?.normalize("NFC") !== snippet.title.normalize("NFC") ||
+        response.snippet?.description !== snippet.description) {
+      throw new Error(`Hyperseminar #${number}: YouTube did not confirm the requested title and description.`);
     }
+    if (JSON.stringify(response.snippet.tags ?? []) !== JSON.stringify(snippet.tags ?? [])) {
+      throw new Error(`Hyperseminar #${number}: YouTube changed the tags during the update. Review the recording.`);
+    }
+    updates.push({ number, fields });
   }
-  return changes.map(({ number, fields }) => ({ number, fields }));
+  return updates;
+}
+
+async function readChanges(batch, headers, request) {
+  const url = new URL(videosEndpoint);
+  url.searchParams.set("part", "snippet,status");
+  url.searchParams.set("id", batch.map((seminar) => seminar.videoId).join(","));
+  url.searchParams.set("fields", "items(id,etag,status(privacyStatus),snippet(channelId,title,description,categoryId,tags,defaultLanguage,defaultAudioLanguage))");
+  const response = await requestJson(request, url, { headers }, "Read YouTube metadata");
+  if (!Array.isArray(response?.items)) throw new Error("YouTube did not return a video list.");
+  const videos = new Map(response.items.map((video) => [video.id, video]));
+  const changes = [];
+  for (const seminar of batch) {
+    const video = videos.get(seminar.videoId);
+    const current = video?.snippet;
+    if (current?.channelId !== youtubeChannelId) {
+      throw new Error(`Hyperseminar #${seminar.number}: recording is missing or belongs to a different YouTube channel.`);
+    }
+    if (!["public", "unlisted"].includes(video.status?.privacyStatus)) {
+      throw new Error(`Hyperseminar #${seminar.number}: recording must be public or unlisted.`);
+    }
+    if (typeof current.title !== "string" || typeof current.description !== "string" || !current.categoryId) {
+      throw new Error(`Hyperseminar #${seminar.number}: YouTube returned an incomplete video snippet.`);
+    }
+    const title = expectedYouTubeTitle(seminar);
+    const description = expectedYouTubeDescription(seminar);
+    const fields = [];
+    const titleChanged = title.normalize("NFC") !== current.title.normalize("NFC");
+    if (titleChanged) fields.push("title");
+    if (description !== current.description) fields.push("description");
+    if (fields.length === 0) continue;
+
+    if (!canPreserveTags(current.tags)) {
+      throw new Error(`Hyperseminar #${seminar.number}: YouTube may discard existing tags. Review the tags before syncing.`);
+    }
+    const snippet = { title: titleChanged ? title : current.title, description, categoryId: current.categoryId };
+    for (const field of ["tags", "defaultLanguage", "defaultAudioLanguage"]) {
+      if (Object.hasOwn(current, field)) snippet[field] = current[field];
+    }
+    changes.push({ seminar, fields, snippet, etag: video.etag });
+  }
+  return changes;
+}
+
+// https://developers.google.com/youtube/data/reference/rest/v3/videos#snippet.tags
+function canPreserveTags(tags = []) {
+  if (!Array.isArray(tags) || new Set(tags).size !== tags.length) return false;
+  let total = Math.max(0, tags.length - 1);
+  for (const tag of tags) {
+    if (typeof tag !== "string" || !tag.trim() || /^[\x00-\xff]$/u.test(tag)) return false;
+    const length = [...tag].length;
+    if (length > 100) return false;
+    total += length + (tag.includes(" ") ? 2 : 0);
+  }
+  return total <= 500;
 }
 
 function readMainTip() {

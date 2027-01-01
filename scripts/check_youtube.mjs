@@ -1,7 +1,7 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkYouTubeTitle, checkYouTubeDescription, firstStandardSeminarNumber, youtubeChannelId } from "./youtube_format.mjs";
+import { checkYouTubeTitle, checkYouTubeDescription, expectedYouTubeDescription, firstStandardSeminarNumber, youtubeChannelId } from "./youtube_format.mjs";
 import { metadataPath, parseSeminars, readBaseSeminars } from "./hyperseminar_manifest.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -50,8 +50,10 @@ export function selectSeminars(seminars, baseSeminars = []) {
   return seminars.filter((seminar) => {
     if (seminar.number < firstStandardSeminarNumber) return false;
     const previous = previousByNumber.get(seminar.number);
-    return !previous || youtubeFields.some((field) => seminar[field] !== previous[field])
-      || (Object.hasOwn(seminar, "youtubeDescription") && seminar.youtubeDescription !== previous.youtubeDescription);
+    if (!previous || youtubeFields.some((field) => seminar[field] !== previous[field])) return true;
+    if (!Object.hasOwn(seminar, "youtubeDescription")) return false;
+    return !Object.hasOwn(previous, "youtubeDescription")
+      || expectedYouTubeDescription(seminar) !== expectedYouTubeDescription(previous);
   });
 }
 
@@ -101,7 +103,7 @@ export async function checkPublishedSeminars(seminars, apiKey, request = fetch, 
       if (allowManagedChanges && Object.hasOwn(seminar, "youtubeDescription")) continue;
       for (const error of checkYouTubeTitle(seminar, snippet.title)) errors.push(`${context}: ${error}`);
       for (const error of checkYouTubeDescription(snippet.description, seminar)) errors.push(`${context}: ${error}`);
-      if (Object.hasOwn(seminar, "youtubeDescription") && snippet.description !== seminar.youtubeDescription) {
+      if (Object.hasOwn(seminar, "youtubeDescription") && snippet.description !== expectedYouTubeDescription(seminar)) {
         errors.push(`${context}: the published description differs from youtubeDescription.`);
       }
     }

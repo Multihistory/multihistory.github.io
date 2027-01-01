@@ -79,14 +79,33 @@ Review the abstract's mathematical claims, wording, attribution and links before
 
 Starting with #5, add `youtubeDescription` to a recording in `src/data/hyperseminars.json` to manage **both** its YouTube title and description.
 No recordings are enrolled initially.
-Use one public JSON string with `\n` for line breaks and include the complete approved description.
-Write resource links explicitly, since the script does not copy them from `resources`.
+Put the approved public text in `youtubeDescription.abstract`, using `\n` for line breaks.
+The script generates the final `Resources:` section from the recording's `resources`, in website order.
+It expands `~/` links to absolute URLs on `https://multihistory.org/`.
+Use `additionalResources` only for approved YouTube links absent from the website list.
+For example, the following field adds a link after the website materials.
+
+```json
+{
+  "youtubeDescription": {
+    "abstract": "We study finite graphs.\n\nWe start with a triangle.",
+    "additionalResources": [
+      { "label": "Multihistory Science", "href": "https://multihistory.org/" }
+    ]
+  }
+}
+```
+
+Omit `additionalResources` when the website list is complete.
+If both lists are empty, the description contains only the abstract.
+The 5,000-character limit applies to the complete generated text.
 The title follows the format above, using `youtubeTopic` when present.
 
 After each deployment of the current `main`, the sync checks that every enrolled recording is public or unlisted on the Multihistory Science channel.
 A missing, private or wrong-channel video stops the sync before any writes.
 The sync overwrites differences in both fields, including direct edits on YouTube.
-It carries over the category, tags and existing language settings.
+Before each write, the sync rereads the recording and carries over its current category, tags and language settings.
+It uses the recording's ETag to guard against intervening changes and stops if YouTube could drop existing tags.
 If the audio language was unset, [YouTube defaults it to `en-US` on update](https://developers.google.com/youtube/data/reference/rest/v3/videos/update).
 Remove `youtubeDescription` to stop future updates and leave the published text in place.
 
@@ -96,7 +115,7 @@ Pull requests validate the proposed title and description format for enrolled re
 For new or changed recording metadata from #5 onward, the live check verifies that the video is accessible on the Multihistory Science channel.
 For unenrolled recordings, it also checks the published title against the generated title and validates the published description format.
 An enrolled recording may still show the previous text until deployment.
-Changes to materials alone need no live check.
+Changes to an enrolled recording's material labels, URLs or order trigger a live check when they change the generated text.
 
 To configure the live check, a repository maintainer must enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) in a Google Cloud project, create an API key in [Credentials](https://console.cloud.google.com/apis/credentials) and restrict the key to the YouTube Data API v3.
 Store the key as the Actions repository secret `YOUTUBE_API_KEY` under Settings → Secrets and variables → Actions.
@@ -127,6 +146,7 @@ If the environment requires approval, a pending review also delays subsequent Pa
 
 Preview the first recording and review its full text in a pull request.
 After GitHub Pages deploys, the `youtube` job runs `npm run sync:youtube -- --apply "$GITHUB_SHA"`.
+Apply uses the manifest committed at that SHA. The read-only preview uses the working copy.
 The script checks that the deployed commit is still the tip of `main` before contacting Google and before each video update.
 If it detects a newer commit, it skips the remaining updates.
 Completed updates stay in place until the next deployment reconciles the enrolled recordings.
