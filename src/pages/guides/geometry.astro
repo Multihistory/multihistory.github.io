@@ -1,0 +1,19 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { href } from "../../data/site";
+import { Content } from "../../data/guides/emergent-geometry.md";
+---
+<Layout title="Emergent Geometry">
+  <article class="wrap outline">
+    <a class="back" href={href("/guides/")}>Research Guides</a>
+    <Content />
+  </article>
+</Layout>
+<style>
+  .outline { max-width: 780px; padding-block: 3rem 5rem; }
+  .back { font-size: .95rem; font-weight: 600; }
+  .outline :global(h1) { margin-top: .75rem; }
+  .outline :global(a) { overflow-wrap: anywhere; }
+  .outline :global(h2) { margin-top: 2rem; }
+  .outline :global(li) { margin-block: .5rem; }
+</style>
